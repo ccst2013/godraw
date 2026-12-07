@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -74,7 +75,7 @@ func menu() *mygo.Menu {
 			{Label: "Insert Image…", Accelerator: "CmdOrCtrl+U", Click: func(*mygo.MenuItem, *mygo.Window) {
 				boardAct(func(a *app.App) { a.InsertImageFromDialog() })
 			}},
-			{Label: "Capture Screen…", Click: func(*mygo.MenuItem, *mygo.Window) { go captureScreen() }},
+			{Label: "Capture Screen…", Click: func(*mygo.MenuItem, *mygo.Window) { captureScreen() }},
 			{Label: "Export as PNG…", Accelerator: "CmdOrCtrl+Shift+E", Click: func(*mygo.MenuItem, *mygo.Window) {
 				boardAct(func(a *app.App) { a.ExportPNG() })
 			}},
@@ -203,12 +204,57 @@ func wantsWorkbench() bool {
 // system's own screenshots take are its, and ⌘⇧A is the workbench's.
 const captureShortcut = "CmdOrCtrl+Shift+6"
 
-// captureScreen takes a screenshot: the displays' pictures freeze, and the
-// region the user draws over them goes to the clipboard.
-func captureScreen() {
-	if err := snapui.Start(); err != nil {
-		reportCapture(err)
+// capturing spans one capture: from the shortcut until its overlays close, or
+// until a failure's dialog closes. A press meanwhile is ignored, silently.
+var capturing atomic.Bool
+
+// runOnMain runs fn on the window thread, where AppKit work belongs. Tests
+// replace it to follow the order of the work.
+var runOnMain = func(fn func()) {
+	if wb := unified; wb != nil {
+		wb.Update(fn)
 	}
+	// Without a window there is nowhere to draw a capture over.
+}
+
+// captureWith grabs on a worker, where the screenshot subprocess belongs, and
+// presents on the window thread: a grab takes a moment, and the window stays
+// live while it does.
+func captureWith(grab func() ([]capture.Shot, error), present func([]capture.Shot), report func(error)) {
+	go func() {
+		shots, err := grab()
+		runOnMain(func() {
+			if err != nil {
+				report(err)
+				return
+			}
+			present(shots)
+		})
+	}()
+}
+
+// captureScreen takes a screenshot: the displays' pictures freeze, and the
+// region the user draws over them goes to the clipboard. One capture runs at a
+// time: a press while it is unfinished does nothing.
+func captureScreen() {
+	if !capturing.CompareAndSwap(false, true) {
+		return
+	}
+	captureWith(capture.Grab,
+		func(shots []capture.Shot) {
+			session := snapui.Open(shots)
+			if len(session.Overlays()) == 0 {
+				capturing.Store(false)
+				return
+			}
+			// The capture is unfinished until its overlays close.
+			session.OnClose(func() { capturing.Store(false) })
+		},
+		func(err error) {
+			// The dialog is modal: while it is up, the capture is unfinished.
+			reportCapture(err)
+			capturing.Store(false)
+		})
 }
 
 // reportCapture tells why a capture didn't start: the permission macOS keeps
@@ -296,7 +342,7 @@ func main() {
 	mygo.App.WhenReady(func() {
 		mygo.App.SetMenu(menu())
 		// ⌘⇧6 takes a screenshot from any app, as before.
-		if err := mygo.GlobalShortcut.Register(captureShortcut, func() { go captureScreen() }); err != nil {
+		if err := mygo.GlobalShortcut.Register(captureShortcut, func() { captureScreen() }); err != nil {
 			log.Printf("godraw: the capture shortcut: %v", err)
 		}
 		ready = true
@@ -306,7 +352,7 @@ func main() {
 		}
 		files = nil
 		if captureAtStartup {
-			go captureScreen()
+			captureScreen()
 		}
 	})
 	if err := mygo.App.Run(); err != nil {

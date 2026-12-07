@@ -129,3 +129,31 @@ func TestFrameOfIsTheWindowOnItsDisplay(t *testing.T) {
 		t.Fatalf("the window sits at %+v on the shot, want %+v", got, want)
 	}
 }
+
+func TestSessionTellsOnCloseOnce(t *testing.T) {
+	shots := []capture.Shot{
+		shotOf(120, 80, 1, color.RGBA{1, 2, 3, 255}),
+		shotOf(120, 80, 1, color.RGBA{4, 5, 6, 255}),
+	}
+	s := newSession(shots, func(*Overlay) window { return &fakeWindow{} }, nil)
+	closed := 0
+	s.OnClose(func() { closed++ })
+	if closed != 0 {
+		t.Fatal("a new capture reported itself closed")
+	}
+	// One display left still shows a capture: it is not closed yet.
+	s.Solo(s.Overlays()[0])
+	if closed != 0 {
+		t.Fatal("closing one display reported the whole capture closed")
+	}
+	s.Close()
+	s.Close()
+	if closed != 1 {
+		t.Fatalf("OnClose ran %d times", closed)
+	}
+	// Registering after the close still tells the caller, once.
+	s.OnClose(func() { closed++ })
+	if closed != 2 {
+		t.Fatalf("a late OnClose left the count at %d", closed)
+	}
+}

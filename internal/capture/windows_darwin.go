@@ -28,14 +28,18 @@ var (
 	windowList func(option, relativeTo uint32) objc.ID
 	cfRelease  func(obj objc.ID)
 
-	selCount          objc.SEL
-	selObjectAtIndex  objc.SEL
-	selObjectForKey   objc.SEL
-	selIntegerValue   objc.SEL
-	selDoubleValue    objc.SEL
-	selUTF8String     objc.SEL
-	selStringWithUTF8 objc.SEL
-	selLengthOfBytes  objc.SEL
+	selCount         objc.SEL
+	selObjectAtIndex objc.SEL
+	selObjectForKey  objc.SEL
+	selIntegerValue  objc.SEL
+	selDoubleValue   objc.SEL
+	selUTF8String    objc.SEL
+	selLengthOfBytes objc.SEL
+	selAlloc         objc.SEL
+	selInit          objc.SEL
+	selInitWithUTF8  objc.SEL
+	selDrain         objc.SEL
+	poolClass        objc.ID
 
 	// The keys of the list's dictionaries, made once: they are the same
 	// few for as long as the app runs.
@@ -51,37 +55,47 @@ func Windows() ([]Window, error) {
 	if windowsErr != nil {
 		return nil, windowsErr
 	}
-	list := windowList(optionOnScreenOnly|optionExcludeDeskItems, 0)
-	if list == 0 {
-		return nil, errors.New("capture: the window server listed no windows")
-	}
-	defer cfRelease(list)
-	n := int(objc.Send[uint](list, selCount))
-	out := make([]Window, 0, n)
-	for i := 0; i < n; i++ {
-		w := objc.Send[objc.ID](list, selObjectAtIndex, uintptr(i))
-		if w == 0 {
-			continue
+	var out []Window
+	var listErr error
+	// The window server hands back Foundation dictionaries and numbers:
+	// they are drained here, on the thread that read them.
+	withPool(func() {
+		list := windowList(optionOnScreenOnly|optionExcludeDeskItems, 0)
+		if list == 0 {
+			listErr = errors.New("capture: the window server listed no windows")
+			return
 		}
-		// Every layer is listed: the menu bar, the Dock, a screenshot's
-		// own overlay. An app's window is the only one worth taking.
-		if integerOf(w, keyLayer) != 0 || doubleOf(w, keyAlpha) < 0.05 {
-			continue
+		defer cfRelease(list)
+		n := int(objc.Send[uint](list, selCount))
+		out = make([]Window, 0, n)
+		for i := 0; i < n; i++ {
+			w := objc.Send[objc.ID](list, selObjectAtIndex, uintptr(i))
+			if w == 0 {
+				continue
+			}
+			// Every layer is listed: the menu bar, the Dock, a screenshot's
+			// own overlay. An app's window is the only one worth taking.
+			if integerOf(w, keyLayer) != 0 || doubleOf(w, keyAlpha) < 0.05 {
+				continue
+			}
+			b := objc.Send[objc.ID](w, selObjectForKey, uintptr(keyBounds))
+			if b == 0 {
+				continue
+			}
+			x, y := doubleOf(b, keyX), doubleOf(b, keyY)
+			width, height := doubleOf(b, keyWidth), doubleOf(b, keyHeight)
+			if width < 2 || height < 2 {
+				continue
+			}
+			out = append(out, Window{
+				ID:     integerOf(w, keyNumber),
+				Bounds: geo.Box{X: x, Y: y, W: width, H: height},
+				App:    stringOf(objc.Send[objc.ID](w, selObjectForKey, uintptr(keyOwner))),
+			})
 		}
-		b := objc.Send[objc.ID](w, selObjectForKey, uintptr(keyBounds))
-		if b == 0 {
-			continue
-		}
-		x, y := doubleOf(b, keyX), doubleOf(b, keyY)
-		width, height := doubleOf(b, keyWidth), doubleOf(b, keyHeight)
-		if width < 2 || height < 2 {
-			continue
-		}
-		out = append(out, Window{
-			ID:     integerOf(w, keyNumber),
-			Bounds: geo.Box{X: x, Y: y, W: width, H: height},
-			App:    stringOf(objc.Send[objc.ID](w, selObjectForKey, uintptr(keyOwner))),
-		})
+	})
+	if listErr != nil {
+		return nil, listErr
 	}
 	return out, nil
 }
@@ -110,8 +124,12 @@ func loadWindows() {
 	selIntegerValue = objc.RegisterName("integerValue")
 	selDoubleValue = objc.RegisterName("doubleValue")
 	selUTF8String = objc.RegisterName("UTF8String")
-	selStringWithUTF8 = objc.RegisterName("stringWithUTF8String:")
 	selLengthOfBytes = objc.RegisterName("lengthOfBytesUsingEncoding:")
+	selAlloc = objc.RegisterName("alloc")
+	selInit = objc.RegisterName("init")
+	selInitWithUTF8 = objc.RegisterName("initWithUTF8String:")
+	selDrain = objc.RegisterName("drain")
+	poolClass = objc.ID(objc.GetClass("NSAutoreleasePool"))
 	keyBounds = nsString("kCGWindowBounds")
 	keyLayer = nsString("kCGWindowLayer")
 	keyAlpha = nsString("kCGWindowAlpha")
@@ -121,18 +139,45 @@ func loadWindows() {
 	keyY = nsString("Y")
 	keyWidth = nsString("Width")
 	keyHeight = nsString("Height")
+	if poolClass == 0 || keyLayer == 0 {
+		windowsErr = errors.New("capture: Foundation is not loaded")
+	}
 }
 
-// nsString returns the NSString of s, which the app keeps for its whole run:
-// the dictionaries' keys are the same few every time.
+// nsString returns an NSString the app keeps for its whole run: the
+// dictionaries' keys are the same few every time. It is owned, not
+// autoreleased, so a pool drains without taking the keys with it.
 func nsString(s string) objc.ID {
 	if s == "" {
 		return 0
 	}
+	cls := objc.ID(objc.GetClass("NSString"))
+	if cls == 0 {
+		return 0
+	}
 	b := append([]byte(s), 0)
-	str := objc.Send[objc.ID](objc.ID(objc.GetClass("NSString")), selStringWithUTF8, uintptr(unsafe.Pointer(&b[0])))
+	str := objc.Send[objc.ID](cls, selAlloc)
+	str = objc.Send[objc.ID](str, selInitWithUTF8, uintptr(unsafe.Pointer(&b[0])))
 	runtime.KeepAlive(b)
 	return str
+}
+
+// withPool runs fn inside an autorelease pool: the window server's
+// dictionaries and numbers are Foundation objects, and a thread with no pool
+// of its own cannot drain them.
+func withPool(fn func()) {
+	if poolClass == 0 {
+		fn()
+		return
+	}
+	pool := objc.Send[objc.ID](poolClass, selAlloc)
+	pool = objc.Send[objc.ID](pool, selInit)
+	if pool == 0 {
+		fn()
+		return
+	}
+	defer objc.Send[objc.ID](pool, selDrain)
+	fn()
 }
 
 // integerOf returns a number of a dictionary.

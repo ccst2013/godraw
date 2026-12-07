@@ -2,6 +2,7 @@ package snapui
 
 import (
 	"math"
+	"sync"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -19,23 +20,31 @@ type window interface {
 
 // Session shows a capture over every display, and closes them together.
 type Session struct {
-	open  func(o *Overlay) window
-	ovs   []*Overlay
-	wins  []window
-	alone *Overlay
+	open    func(o *Overlay) window
+	ovs     []*Overlay
+	wins    []window
+	alone   *Overlay
+	closeMu sync.Mutex
+	closed  bool
+	onClose func()
 }
 
-// Start captures every display, and shows the capture over them.
-func Start() error {
-	shots, err := capture.Grab()
-	if err != nil {
-		return err
+// OnClose calls fn once, as the capture closes. A capture already closed calls
+// it at once.
+func (s *Session) OnClose(fn func()) {
+	s.closeMu.Lock()
+	closed := s.closed
+	if !closed {
+		s.onClose = fn
 	}
-	Open(shots)
-	return nil
+	s.closeMu.Unlock()
+	if closed {
+		fn()
+	}
 }
 
-// Open shows a capture over each of the shots, in a window of its own.
+// Open shows a capture over each of the shots, in a window of its own. It
+// builds AppKit windows: call it on the window thread, never on a worker.
 func Open(shots []capture.Shot) *Session {
 	// One ask of the window server serves every display. Without it a
 	// capture still draws its region by hand.
@@ -76,10 +85,17 @@ func (s *Session) Solo(o *Overlay) {
 	}
 }
 
-// Close closes every capture.
+// Close closes every capture, and tells OnClose once.
 func (s *Session) Close() {
 	for i := range s.wins {
 		s.drop(i)
+	}
+	s.closeMu.Lock()
+	first, fn := !s.closed, s.onClose
+	s.closed, s.onClose = true, nil
+	s.closeMu.Unlock()
+	if first && fn != nil {
+		fn()
 	}
 }
 
