@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godraw 响应区 · 六格方向</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#344054;background:#f5f6f9;font-size:14px;--line:#eaecf0;--muted:#667085;--blue:#355ac5;--selected:#ebeffd;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0}main{max-width:1560px;padding:24px;margin:auto}h1{margin:0 0 7px;font-size:23px;letter-spacing:-.025em}p{line-height:1.5;margin:0;color:var(--muted)}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.intro a{color:var(--blue);padding:12px 0;text-underline-offset:3px;white-space:nowrap}.grid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:#fff;border:1px solid #dfe3eb;border-radius:8px;overflow:hidden;min-width:0}.card>header{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line)}h2{font-size:15px;margin:0}.badge{font-size:12px;white-space:nowrap;color:#475467}.picked{color:var(--blue);background:var(--selected);border-radius:4px;padding:2px 6px}.shot{height:224px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.head{display:flex;align-items:center;justify-content:space-between;height:34px;flex:none;padding:0 11px;background:#fcfcfd;border-bottom:1px solid var(--line);font-size:12px}.metrics{font:12px var(--mono);color:#475467;white-space:nowrap}.ok{color:#087359;font-weight:700}.nav{display:flex;gap:13px;padding:0 11px;align-items:center;height:32px;border-bottom:1px solid var(--line);flex:none;font-size:12px}.nav b,.active{color:var(--blue)}.nav b{height:100%;border-bottom:2px solid #587df1;display:grid;place-items:center}.right{margin-left:auto}.code{padding:9px 11px;background:#fcfcfd;min-width:0;overflow:hidden;flex:1}.code pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);overflow-wrap:anywhere}.no{color:#667085;margin-right:9px;user-select:none}.key{color:#7248a3}.str{color:#197350}.num{color:#904611}.literal{color:#355ac5}.caption{padding:8px 11px;min-height:42px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:#475467}.side{display:grid;grid-template-columns:98px minmax(0,1fr);flex:1;min-height:0}.side>aside{background:#fcfcfd;border-right:1px solid var(--line);padding:6px;font-size:12px}.side>aside div{padding:7px 5px}.side .active{background:var(--selected);font-weight:600;border-radius:4px}.detail-head{padding:7px 10px;border-bottom:1px solid var(--line);font-size:12px}.fold{margin:7px 10px 0;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;display:flex;align-items:center;gap:7px}.fold.open{background:#f9fafb}.chev{display:inline-block;width:7px;height:7px;border-right:1.5px solid #667085;border-bottom:1.5px solid #667085;transform:rotate(-45deg);margin-right:3px}.open .chev{transform:rotate(45deg);margin-top:-3px}.fold-code{flex:initial;padding:4px 15px;line-height:1.3}.split{display:grid;grid-template-columns:minmax(0,1fr) 120px;flex:1;min-height:0}.split aside{border-left:1px solid #dfe3eb;padding:8px;font-size:12px;overflow-wrap:anywhere;background:#f9fafb}.split aside dl{margin:8px 0}.split aside dd{margin:0 0 7px;font:12px/1.3 var(--mono)}.hard .head{background:#1e2837;color:#fff}.hard .metrics,.hard .ok{color:#e6eafa}.hard .nav{border-bottom:2px solid #344054}.hard .nav b{border:0}.hard .split aside{border-left:2px solid #344054}.proof{height:57px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;border-bottom:1px solid var(--line)}.proof strong{font:700 30px/1 var(--mono);letter-spacing:-.06em}.proof small{font-size:12px;color:#475467}.proof span{color:#985900;font:700 12px var(--mono)}.kv{width:100%;table-layout:fixed;border-collapse:collapse;font:12px/1.4 var(--mono)}.kv td{border-bottom:1px solid var(--line);padding:6px;overflow-wrap:anywhere;vertical-align:top}.kv td:first-child{width:37%;font-weight:600}.hybrid{display:grid;grid-template-columns:1fr 1fr;min-height:0}.hybrid>div:first-child{border-right:1px solid var(--line)}
+@media(max-width:1060px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){main{padding:14px}.intro{align-items:flex-start;flex-direction:column;gap:0}.grid{grid-template-columns:1fr}.intro p{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header class="intro"><div><h1>响应区六格方向</h1><p>同一份订单响应。比较结构，而不是比较配色。</p></div><a href="index.html">三套交互原型</a></header>
+<div class="grid">
+<article class="card"><header><h2>原版页签</h2><span class="badge picked">展开为方向一</span></header><div class="shot"><div class="head"><b>响应</b><span class="metrics"><span class="ok">200 OK</span>　128 ms</span></div><div class="nav"><b>Body</b><span>响应头 6</span><span>实际请求</span><span class="right">JSON / Text</span></div><div class="code"><pre><span class="no">1</span>{
+<span class="no">2</span>  <span class="key">"data"</span>: {
+<span class="no">3</span>    <span class="key">"orderId"</span>: <span class="str">"ord_20261204_0715"</span>,
+<span class="no">4</span>    <span class="key">"status"</span>: <span class="str">"paid"</span>,
+<span class="no">5</span>    <span class="key">"total"</span>: <span class="num">269.90</span>,
+<span class="no">6</span>    <span class="key">"currency"</span>: <span class="str">"CNY"</span>
+<span class="no">7</span>  }
+<span class="no">8</span>}</pre></div></div><div class="caption">本地 apifox-wails：页签在上，内容独占整宽。</div></article>
+<article class="card"><header><h2>左栏检视</h2><span class="badge picked">展开为方向二</span></header><div class="shot"><div class="head"><b>响应</b><span class="metrics"><span class="ok">200 OK</span>　128 ms</span></div><div class="side"><aside><div class="active">Body</div><div>响应头　6</div><div>实际请求</div></aside><div><div class="detail-head"><b>响应 Body</b>　JSON / Text</div><div class="code"><pre>{
+  <span class="key">"data"</span>: {
+    <span class="key">"orderId"</span>: <span class="str">"ord_20261204_0715"</span>,
+    <span class="key">"status"</span>: <span class="str">"paid"</span>,
+    <span class="key">"total"</span>: <span class="num">269.90</span>
+  }
+}</pre></div></div></div></div><div class="caption">分类留在左边，内容操作放到正在看的视图里。</div></article>
+<article class="card"><header><h2>报文分段</h2><span class="badge picked">展开为方向三</span></header><div class="shot"><div class="head"><b>响应</b><span class="metrics"><span class="ok">200 OK</span>　128 ms</span></div><div class="fold open"><i class="chev"></i><b>Body</b><span class="right">JSON / Text</span></div><div class="code fold-code"><pre>{
+  <span class="key">"data"</span>: { <span class="key">"status"</span>: <span class="str">"paid"</span> },
+  <span class="key">"meta"</span>: { <span class="key">"hasMore"</span>: <span class="literal">false</span> }
+}</pre></div><div class="fold"><i class="chev"></i><b>响应头</b><span class="right">6 项</span></div><div class="fold"><i class="chev"></i><b>实际请求</b><span class="right">POST · 请求快照</span></div></div><div class="caption">借 DevTools 分段。多个部分可以同时打开。</div></article>
+<article class="card"><header><h2>请求／响应并读</h2><span class="badge">备选</span></header><div class="shot"><div class="head"><b>请求快照／响应</b><span class="metrics"><span class="ok">200 OK</span>　128 ms</span></div><div class="hybrid"><div><div class="detail-head"><b>请求 Body</b></div><div class="code"><pre>{
+  <span class="key">"customerId"</span>: <span class="str">"cus_1092"</span>,
+  <span class="key">"limit"</span>: <span class="num">20</span>
+}</pre></div></div><div><div class="detail-head"><b>响应 Body</b></div><div class="code"><pre>{
+  <span class="key">"status"</span>: <span class="str">"paid"</span>,
+  <span class="key">"total"</span>: <span class="num">269.90</span>
+}</pre></div></div></div></div><div class="caption">用两列校对请求和返回，代价是长值更易换行。</div></article>
+<article class="card"><header><h2>正文加摘要列</h2><span class="badge">备选</span></header><div class="shot hard"><div class="head"><b>响应正文</b><span class="metrics"><span class="ok">200 OK</span>　128 ms</span></div><div class="nav"><b>Body</b><span>响应头</span><span>实际请求</span></div><div class="split"><div class="code"><pre>{
+  <span class="key">"data"</span>: {
+    <span class="key">"orderId"</span>: <span class="str">"ord_20261204_0715"</span>,
+    <span class="key">"status"</span>: <span class="str">"paid"</span>
+  }
+}</pre></div><aside><b>响应头摘要</b><dl><dt>Content-Type</dt><dd>application/json</dd><dt>Cache-Control</dt><dd>private, max-age=60</dd></dl></aside></div></div><div class="caption">硬分栏把内容类型与缓存信息留在右侧。</div></article>
+<article class="card"><header><h2>状态先读</h2><span class="badge">备选</span></header><div class="shot"><div class="proof"><div><strong class="ok">200</strong> <small>OK / HTTP</small></div><span>128 ms</span></div><div class="nav"><span>Body</span><b>响应头 6</b><span>实际请求</span></div><table class="kv"><tbody><tr><td>Content-Type</td><td>application/json; charset=utf-8</td></tr><tr><td>Cache-Control</td><td>private, max-age=60</td></tr><tr><td>X-Request-Id</td><td>req_demo_a78fdc29</td></tr></tbody></table></div><div class="caption">放大状态码让视线先落到结果，代价是占垂直空间。</div></article>
+</div>
+</main>
+</body>
+</html>

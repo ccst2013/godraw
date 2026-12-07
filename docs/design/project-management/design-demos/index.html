@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: data:; frame-src 'self' file:; connect-src 'none'; base-uri 'none'">
+<title>项目管理设计初稿 — 三版对照</title>
+<style>
+:root{--ink:#17202d;--muted:#586575;--line:#dbe1e8;--blue:#1d4ed8;--surface:#f4f6fa}*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);background:var(--surface)}h1,h2,h3,p{margin:0}a{color:var(--blue);text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}a,button{min-height:44px;min-width:44px;touch-action:manipulation}button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;color:var(--ink);border-radius:7px;padding:0 12px}.header{padding:28px 32px 24px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px}.header h1{font-size:26px;letter-spacing:-.8px;line-height:1.3;margin-bottom:7px}.header p{color:var(--muted);font-size:14px}.header a{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:0 16px;white-space:nowrap}.wrap{max-width:1540px;margin:auto;padding:24px 32px 32px}.intro{display:flex;align-items:center;gap:20px;padding-bottom:22px;color:var(--muted)}.intro strong{color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}.direction{min-width:0;border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;display:flex;flex-direction:column}.head{padding:20px 22px 16px;display:flex;flex-direction:column;gap:8px}.head h2{font-size:21px;letter-spacing:-.4px}.head p{font-size:14px;color:var(--muted)}.kind{font-size:12px;color:var(--blue);font-weight:600}.shot{display:block;margin:0;padding:12px;border-top:1px solid #e6eaf0;border-bottom:1px solid #e6eaf0;background:#eef1f6;line-height:0}.shot img{display:block;width:100%;height:auto;background:white;aspect-ratio:1.6;object-fit:contain;object-position:top}.shot iframe{display:none;border:0;width:100%;height:320px;background:white}.facts{padding:18px 22px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 12px;font-size:14px;line-height:1.6}.facts dt{color:var(--muted);font-size:12px;padding-top:2px}.facts dd{margin:0;overflow-wrap:anywhere}.actions{padding:0 22px 22px;margin-top:auto;display:flex;gap:10px;align-items:center}.open{background:var(--blue);color:white;border:1px solid var(--blue);border-radius:8px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;font-weight:600}.single{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:white;font-size:14px}.live{display:none;height:720px;width:100%;border:0;border-top:1px solid var(--line)}.direction.expanded{grid-column:1/-1}.direction.expanded .live{display:block}.direction.expanded .shot{display:none}.state-label{padding:0 22px 18px;font-size:12px;color:var(--muted)}.lower{margin-top:24px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px}.panel h2{font-size:18px;margin-bottom:12px}.panel p{color:var(--muted);font-size:14px;margin:8px 0}.panel ul{padding-left:20px;margin:0;color:var(--muted)}.panel li{margin:7px 0}.panel a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px}.proof{display:flex;gap:8px;flex-wrap:wrap}.proof span{font-size:12px;border:1px solid var(--line);border-radius:5px;padding:5px 8px;color:var(--muted);background:#fafbfd}.closing{margin-top:20px;font-size:14px;color:var(--muted)}.sample-preview{padding:10px 16px;border:1px solid #c7d8f5;background:#edf3ff;border-radius:8px;color:#254578;margin-bottom:20px;font-size:14px}.sample-preview[hidden]{display:none}.source-links{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px}.source-links a{font-size:14px}.button-label{min-width:66px}.header .small{font-size:12px;margin-top:3px}@media(max-width:1100px){.grid{grid-template-columns:1fr}.direction{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1fr)}.direction .head{grid-column:1}.direction .shot{grid-column:2;grid-row:1/5;display:flex;align-items:center}.direction .facts,.direction .actions,.direction .state-label{grid-column:1}.direction.expanded{display:block}.lower{grid-template-columns:1fr}.intro{display:block}}@media(max-width:700px){.header{padding:20px;display:block}.header h1{font-size:24px}.header p{font-size:16px}.header a{margin:14px 0 0}.wrap{padding:18px 16px}.grid{gap:16px}.direction{display:flex}.direction .head,.direction .shot,.direction .facts,.direction .actions{grid-column:auto;grid-row:auto}.head{padding:18px}.head p{font-size:16px}.facts{padding:18px;grid-template-columns:66px 1fr}.actions{padding:0 18px 18px;flex-wrap:wrap}.shot{padding:8px}.lower{gap:16px}.panel{padding:18px}.panel p,.panel li{font-size:16px}.live{height:812px}.intro{font-size:16px}.sample-preview{font-size:16px}.closing{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="header"><div><h1>项目管理，三套真实初稿</h1><p>只重设计项目管理区。保留方向 A 的外壳、白板入口及现有项目操作。</p><p class="small">HTML 设计原型 · 演示数据 · 未接后端 · 未修改 Go</p></div><a href="thumbs.html">六个候选缩略图</a></header>
+<main class="wrap">
+<div class="intro"><p><strong>先看结构，再体验交互。</strong> 三版使用同一演示数据；“原型场景”可切换单项目、多项目、长列表、读取失败和保存失败。可在本次对话中回复所选方向；选定后再单独规划 MyGo 原生实现。</p></div>
+<p class="sample-preview" id="single-hint" hidden>单项目模式只在本页嵌入预览中展示。原生应用的数据与窗口保持不变。</p>
+<section class="grid" aria-label="三个完整设计方向">
+<article class="direction" data-direction="1">
+<div class="head"><span class="kind">卡片网格</span><h2>项目库</h2><p>每个项目是有边界的容器。当前项目突出，名称、规模和进入操作分层。</p></div>
+<a class="shot" href="dir-1.html" aria-label="打开项目库完整原型"><img src="file:///Users/alsc/.aie-desktop/scratch/d2b16e0b-505d-4882-bd89-808cc2c0f5e9/dir-1-1440x900.png" alt="项目库的1440×900真实原型截图"><iframe title="项目库截图替代预览" src="dir-1.html" tabindex="-1" loading="lazy"></iframe></a>
+<dl class="facts"><dt>信息组织</dt><dd>当前状态、项目名称、三个规模字段、更新时间、进入按钮。</dd><dt>适合</dt><dd>项目较少，需要清楚的项目入口；数量增多时卡片自动换列。</dd><dt>原生映射</dt><dd>GridView / GridState、Row / Column、菜单和对话框。</dd><dt>结构依据</dt><dd>项目本来是接口、环境和场景的容器，卡片直接表达这个关系。</dd></dl>
+<div class="actions"><a class="open" href="dir-1.html">打开完整原型</a><button type="button" data-live="1" data-mode="single">看单项目</button></div><p class="state-label">页面底部可切换演示状态；管理操作只影响内存样例。</p>
+<iframe class="live" data-live-frame="1" title="项目库单项目交互预览" src="dir-1.html" loading="lazy"></iframe>
+</article>
+<article class="direction" data-direction="2">
+<div class="head"><span class="kind">对齐列表</span><h2>项目索引</h2><p>项目名与属性共享基线，便于扫描和比较。操作紧贴对应项目行。</p></div>
+<a class="shot" href="dir-2.html" aria-label="打开项目索引完整原型"><img src="file:///Users/alsc/.aie-desktop/scratch/d2b16e0b-505d-4882-bd89-808cc2c0f5e9/dir-2-1440x900.png" alt="项目索引的1440×900真实原型截图"><iframe title="项目索引截图替代预览" src="dir-2.html" tabindex="-1" loading="lazy"></iframe></a>
+<dl class="facts"><dt>信息组织</dt><dd>项目名称、接口数、环境数、场景数、更新时间各自对齐。</dd><dt>适合</dt><dd>项目较多，频繁搜索、比较规模和切换项目。</dd><dt>原生映射</dt><dd>Table / ListState / TableColumn、SearchField、行菜单。</dd><dt>结构依据</dt><dd>用户查找与比较项目时，清楚的索引比重复卡片更高效。</dd></dl>
+<div class="actions"><a class="open" href="dir-2.html">打开完整原型</a><button type="button" data-live="2" data-mode="single">看单项目</button></div><p class="state-label">表头固定，长列表独立滚动；窄屏预览改为行内属性。</p>
+<iframe class="live" data-live-frame="2" title="项目索引单项目交互预览" src="dir-2.html" loading="lazy"></iframe>
+</article>
+<article class="direction" data-direction="3">
+<div class="head"><span class="kind">列表与详情</span><h2>项目检查器</h2><p>左侧选择项目，右侧查看概要。进入与管理动作只跟随当前选择。</p></div>
+<a class="shot" href="dir-3.html" aria-label="打开项目检查器完整原型"><img src="file:///Users/alsc/.aie-desktop/scratch/d2b16e0b-505d-4882-bd89-808cc2c0f5e9/dir-3-1440x900.png" alt="项目检查器的1440×900真实原型截图"><iframe title="项目检查器截图替代预览" src="dir-3.html" tabindex="-1" loading="lazy"></iframe></a>
+<dl class="facts"><dt>信息组织</dt><dd>紧凑列表负责选择，详情负责名称、规模、更新时间和操作。</dd><dt>适合</dt><dd>选中项目后希望先确认内容，再进入或管理。</dd><dt>原生映射</dt><dd>Split + List、独立详情面板、Modal / AlertDialog。</dd><dt>结构依据</dt><dd>“选择”和“检查”是两步任务，布局将两步分开。</dd></dl>
+<div class="actions"><a class="open" href="dir-3.html">打开完整原型</a><button type="button" data-live="3" data-mode="single">看单项目</button></div><p class="state-label">分隔条可拖也可用方向键；窄屏预览详情在列表下方。</p>
+<iframe class="live" data-live-frame="3" title="项目检查器单项目交互预览" src="dir-3.html" loading="lazy"></iframe>
+</article>
+</section>
+<div class="lower">
+<section class="panel"><h2>共同规则与验收</h2><ul><li>白板入口一直可见；原型仅说明独立窗口行为，不操作本机应用。</li><li>新建项目不切换当前项；同名校验、重命名和删除确认与现有规则一致。</li><li>不能删除当前项目，且至少保留一个项目。</li><li>失败后保留输入，重试不重复创建；所有变更只在页面内存。</li></ul><div class="proof"><span>1440×900</span><span>1024×680</span><span>375×812预览</span><span>点击热区 ≥44px</span><span>可见文字对比度 ≥5.34:1</span></div><p>huashu 的 Python Playwright 体检跳过：未安装依赖。替代浏览器检查已执行，不将跳过视为通过。</p><div class="source-links"><a href="../verification.md">验收记录</a><a href="../spec.md">设计规格</a></div></section>
+<section class="panel"><h2>三张备选也保留</h2><p>分组项目目录、功能性极简清单、几何项目陈列保留在六格板中。前两者与索引相近，第三者视觉性更强，暂未展开为完整原型。</p><a href="thumbs.html">查看六个候选</a><p>本轮只完成真实初稿。选定方向后另行规划 MyGo 原生实现；不会把 HTML 截图当成实际应用效果。</p><div class="source-links"><a href="../directions.md">方向卡与筛选依据</a><a href="../authoritative-context.md">参考与原生组件依据</a></div></section>
+</div>
+<p class="closing">原型均为本地、自包含 HTML，无 CDN 或后端请求。截图位于本会话 scratch，关闭会话后可用独立原型继续查看。截图不可用时显示本地实时预览。</p>
+</main>
+<script>
+'use strict';
+document.querySelectorAll('.shot img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;img.nextElementSibling.style.display='block'}));
+document.querySelectorAll('[data-live]').forEach(button=>button.addEventListener('click',()=>{
+ const id=button.dataset.live,card=document.querySelector(`[data-direction="${id}"]`),frame=card.querySelector('.live');
+ const opening=!card.classList.contains('expanded');
+ document.querySelectorAll('.direction').forEach(x=>x.classList.remove('expanded'));
+ document.querySelectorAll('[data-live]').forEach(x=>x.textContent='看单项目');
+ if(!opening){document.getElementById('single-hint').hidden=true;return}
+ card.classList.add('expanded');button.textContent='收起预览';document.getElementById('single-hint').hidden=false;
+ frame.src=`dir-${id}.html#single`;
+}));
+</script>
+</body></html>

@@ -62,6 +62,17 @@ func iconButton(c *ui.Context, key, name, tip string, active bool) ui.Element {
 
 // toolbar builds the row of tools at the bottom.
 func (a *App) toolbar(c *ui.Context) {
+	wrap := ui.Row(c.Key("toolbar-wrap")).Absolute().Left(0).Right(0).Bottom(14).Justify(ui.Center).PassThrough()
+	wrap.Children(func() {
+		panelStyle(c, ui.Row(c.Key("toolbar"))).Padding(4).Gap(2).FocusGroup(ui.Horizontal).Children(func() {
+			a.toolButtons(c)
+		})
+	})
+}
+
+// toolButtons builds the tools the floating toolbar and direction one's
+// tool row share: the tools, the image and geo buttons, and the tool lock.
+func (a *App) toolButtons(c *ui.Context) {
 	e := a.ed
 	tools := []struct {
 		tool editor.Tool
@@ -86,34 +97,35 @@ func (a *App) toolbar(c *ui.Context) {
 		{editor.ToolLaser, "zap", "Laser — K"},
 		{editor.ToolFrame, "frame", "Frame — F"},
 	}
-	wrap := ui.Row(c.Key("toolbar-wrap")).Absolute().Left(0).Right(0).Bottom(14).Justify(ui.Center).PassThrough()
-	wrap.Children(func() {
-		panelStyle(c, ui.Row(c.Key("toolbar"))).Padding(4).Gap(2).FocusGroup(ui.Horizontal).Children(func() {
-			for _, t := range tools {
-				b := iconButton(c, string(t.tool), t.icon, t.tip, e.Tool == t.tool)
-				tool := t.tool
-				b.OnClick(func() { e.SetTool(tool); a.refocus(c) })
-			}
-			if iconButton(c, "image", "image", "Insert image — ⌘U", false).Clicked() {
-				a.InsertImageFromDialog()
-			}
-			a.geoButton(c)
-			for _, t := range after {
-				b := iconButton(c, string(t.tool), t.icon, t.tip, e.Tool == t.tool)
-				tool := t.tool
-				b.OnClick(func() { e.SetTool(tool); a.refocus(c) })
-			}
-			ui.Box(c).Size(1, 24).Margin(0, 3).Background(c.Theme().Border)
-			lockIcon := "lock-open"
-			if e.ToolLocked {
-				lockIcon = "lock"
-			}
-			if iconButton(c, "tool-lock", lockIcon, "Keep tool selected — Q", e.ToolLocked).Clicked() {
-				e.ToolLocked = !e.ToolLocked
-				a.refocus(c)
-			}
-		})
+	for _, t := range tools {
+		b := a.toolButton(c, string(t.tool), t.icon, t.tip, e.Tool == t.tool)
+		tool := t.tool
+		b.OnClick(func() { e.SetTool(tool); a.refocus(c) })
+	}
+	a.toolButton(c, "image", "image", "Insert image — ⌘U", false).OnClick(a.InsertImageFromDialog)
+	a.geoButton(c)
+	for _, t := range after {
+		b := a.toolButton(c, string(t.tool), t.icon, t.tip, e.Tool == t.tool)
+		tool := t.tool
+		b.OnClick(func() { e.SetTool(tool); a.refocus(c) })
+	}
+	ui.Box(c).Size(1, 24).Margin(0, 3).Background(c.Theme().Border)
+	lockIcon := "lock-open"
+	if e.ToolLocked {
+		lockIcon = "lock"
+	}
+	a.toolButton(c, "tool-lock", lockIcon, "Keep tool selected — Q", e.ToolLocked).OnClick(func() {
+		e.ToolLocked = !e.ToolLocked
+		a.refocus(c)
 	})
+}
+
+func (a *App) toolButton(c *ui.Context, key, glyph, label string, active bool) ui.Element {
+	b := iconButton(c, key, glyph, label, active).Shrink(0)
+	if a.Columns {
+		b.Size(28, 28).Radius(5)
+	}
+	return b
 }
 
 func (a *App) refocus(c *ui.Context) { a.canvasHandle.Focus(c) }
@@ -153,6 +165,9 @@ func (a *App) geoButton(c *ui.Context) {
 	t := c.Theme()
 	active := e.Tool == editor.ToolGeo
 	b := ui.ButtonBase(c.Key("geo")).Size(44, 34).Radius(7).Center().Gap(2).Label("Geo shapes").Tooltip("Rectangle — R · Ellipse — O")
+	if a.Columns {
+		b.Size(36, 28).Radius(5).Shrink(0)
+	}
 	switch {
 	case active:
 		b.Background(t.Accent).TextColor(t.AccentText)
@@ -214,44 +229,74 @@ func (a *App) stylePanel(c *ui.Context) {
 	headS, showHeads := e.SharedStyle(editor.StyleHeadS)
 	headE, _ := e.SharedStyle(editor.StyleHeadE)
 	splineV, showSpline := e.SharedStyle(editor.StyleSpline)
-	if !showColor && !showFill && !showDash && !showSize && !showFont {
+	hasStyles := showColor || showFill || showDash || showSize || showFont || showAlign || showV || showKind || showHeads || showSpline
+	if !hasStyles && !a.Columns {
 		return
 	}
-	panel := panelStyle(c, ui.Column(c.Key("styles"))).Absolute().Top(12).Right(12).Width(180).Padding(8).Gap(8)
-	panel.Children(func() {
-		if showColor {
-			a.colorGrid(c, colorV)
+	section := func(name string, draw func()) {
+		if a.Columns {
+			a.styleSection(c, name, draw)
+		} else {
+			draw()
 		}
-		a.opacityRow(c)
+	}
+	body := func() {
+		if !hasStyles {
+			ui.Text(c, "选择形状或绘图工具以调整样式").FontSize(12).TextColor(c.Theme().TextMuted)
+			return
+		}
+		if showColor {
+			section("描边", func() { a.colorGrid(c, colorV) })
+		}
+		section("不透明度", func() { a.opacityRow(c) })
 		if showFill {
-			a.fillRow(c, fillV)
+			section("填充", func() { a.fillRow(c, fillV) })
 		}
 		if showDash {
-			a.dashRow(c, dashV)
+			section("虚线", func() { a.dashRow(c, dashV) })
 		}
 		if showSize {
-			a.textRow(c, "size", editor.StyleSize, sizeV, []string{"s", "m", "l", "xl"}, []string{"S", "M", "L", "XL"}, nil)
+			section("线宽", func() {
+				a.textRow(c, "size", editor.StyleSize, sizeV, []string{"s", "m", "l", "xl"}, []string{"S", "M", "L", "XL"}, nil)
+			})
 		}
 		if showFont {
-			a.textRow(c, "font", editor.StyleFont, fontV, []string{"draw", "sans", "serif", "mono"}, []string{"Aa", "Aa", "Aa", "Aa"}, []string{"draw", "sans", "serif", "mono"})
+			section("字体", func() {
+				a.textRow(c, "font", editor.StyleFont, fontV, []string{"draw", "sans", "serif", "mono"}, []string{"Aa", "Aa", "Aa", "Aa"}, []string{"draw", "sans", "serif", "mono"})
+			})
 		}
 		if showAlign {
-			a.iconRow(c, "align", editor.StyleAlign, alignV, []string{"start", "middle", "end"}, []string{"align-left", "align-center", "align-right"})
+			section("水平对齐", func() {
+				a.iconRow(c, "align", editor.StyleAlign, alignV, []string{"start", "middle", "end"}, []string{"align-left", "align-center", "align-right"})
+			})
 		}
 		if showV {
-			a.iconRow(c, "valign", editor.StyleVAlign, valignV, []string{"start", "middle", "end"}, []string{"align-start-horizontal", "align-center-horizontal", "align-end-horizontal"})
+			section("垂直对齐", func() {
+				a.iconRow(c, "valign", editor.StyleVAlign, valignV, []string{"start", "middle", "end"}, []string{"align-start-horizontal", "align-center-horizontal", "align-end-horizontal"})
+			})
 		}
 		if showKind {
-			a.textRow(c, "kind", editor.StyleKind, kindV, []string{"arc", "elbow"}, []string{"Curve", "Elbow"}, nil)
+			section("箭线走向", func() {
+				a.textRow(c, "kind", editor.StyleKind, kindV, []string{"arc", "elbow"}, []string{"Curve", "Elbow"}, nil)
+			})
 		}
 		if showHeads {
-			a.headRow(c, "Start", editor.StyleHeadS, headS)
-			a.headRow(c, "End", editor.StyleHeadE, headE)
+			section("箭头", func() {
+				a.headRow(c, "Start", editor.StyleHeadS, headS)
+				a.headRow(c, "End", editor.StyleHeadE, headE)
+			})
 		}
 		if showSpline {
-			a.textRow(c, "spline", editor.StyleSpline, splineV, []string{"line", "cubic"}, []string{"Line", "Curve"}, nil)
+			section("线条走向", func() {
+				a.textRow(c, "spline", editor.StyleSpline, splineV, []string{"line", "cubic"}, []string{"Line", "Curve"}, nil)
+			})
 		}
-	})
+	}
+	if a.Columns {
+		a.styleColumn(c, body)
+	} else {
+		panelStyle(c, ui.Column(c.Key("styles"))).Absolute().Top(12).Right(12).Width(180).Padding(8).Gap(8).Children(body)
+	}
 }
 
 func (a *App) colorGrid(c *ui.Context, cur string) {
@@ -402,26 +447,8 @@ func (a *App) headRow(c *ui.Context, label string, prop editor.StyleProp, cur st
 
 func (a *App) topLeft(c *ui.Context) {
 	e := a.ed
-	t := c.Theme()
 	panelStyle(c, ui.Row(c.Key("topleft"))).Absolute().Top(12).Left(12).Padding(4).Gap(2).AlignItems(ui.Center).Children(func() {
-		page := e.Doc.Page(e.Page)
-		name := "Page"
-		if page != nil {
-			name = page.Name
-		}
-		b := ui.ButtonBase(c.Key("pages")).Height(34).Padding(0, 8).Radius(7).Gap(6).AlignItems(ui.Center).Label("Pages").Tooltip("Pages")
-		if b.Hovered() {
-			b.Background(t.SurfaceHover)
-		}
-		b.Children(func() {
-			ui.Icon(c, icon("layers")).Size(16, 16)
-			ui.Text(c, name).SingleLine().MaxWidth(120)
-			ui.Icon(c, icon("chevron-down")).Size(12, 12)
-		})
-		if b.Clicked() {
-			a.pagesOpen = !a.pagesOpen
-		}
-		ui.Popover(c, b, &a.pagesOpen, func() { a.pagesMenu(c) })
+		a.pagesButton(c, 34)
 
 		undo := iconButton(c, "undo", "undo-2", "Undo — ⌘Z", false)
 		if !e.CanUndo() {
@@ -444,6 +471,31 @@ func (a *App) topLeft(c *ui.Context) {
 		dup.OnClick(func() { e.Duplicate(); a.refocus(c) })
 		iconButton(c, "more", "ellipsis", "More", false).PopoverMenuButton(a.moreMenu)
 	})
+}
+
+// pagesButton builds the Pages button and the popover of pages it opens.
+// The plain window keeps it at 34 DIPs; direction one's status bar at 24.
+func (a *App) pagesButton(c *ui.Context, h float32) {
+	e := a.ed
+	t := c.Theme()
+	page := e.Doc.Page(e.Page)
+	name := "Page"
+	if page != nil {
+		name = page.Name
+	}
+	b := ui.ButtonBase(c.Key("pages")).Height(h).Padding(0, 8).Radius(7).Gap(6).AlignItems(ui.Center).Label("Pages").Tooltip("Pages")
+	if b.Hovered() {
+		b.Background(t.SurfaceHover)
+	}
+	b.Children(func() {
+		ui.Icon(c, icon("layers")).Size(16, 16)
+		ui.Text(c, name).SingleLine().MaxWidth(120)
+		ui.Icon(c, icon("chevron-down")).Size(12, 12)
+	})
+	if b.Clicked() {
+		a.pagesOpen = !a.pagesOpen
+	}
+	ui.Popover(c, b, &a.pagesOpen, func() { a.pagesMenu(c) })
 }
 
 // moreMenu is the menu of what else there is to do.

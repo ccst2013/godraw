@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>方向二 · 运行流时间线</title>
+<style>
+:root{--primary:#587df1;--sel:#ebeffd;--line:#eaecf0;--head:#f9fafb;--side:#fcfcfd;--muted:#667085;--faint:#98a2b3;--ink:#344054;--ok:#16a276;--warn:#d49a20;--del:#df6568;--row:#f0f1f4}
+*{box-sizing:border-box;margin:0}body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff}
+.mono{font-family:ui-monospace,Menlo,monospace}.shell-top{height:46px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+.brand{font-weight:600}.tab{padding:4px 10px;border-radius:6px;color:var(--muted)}.tab.on{background:var(--sel);color:var(--primary)}
+.env{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--muted)}
+.wrap{display:flex;height:calc(100vh - 46px)}.rail{width:56px;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
+.rail i{width:20px;height:20px;border-radius:5px;background:#e4e7ec;display:block}.rail i.on{background:var(--primary)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 22px;gap:12px}
+.eyebrow{font-size:10px;letter-spacing:.12em;color:var(--faint)}h1{font-size:19px;font-weight:600}.sub{color:var(--muted);font-size:12px}
+.head{display:flex;align-items:flex-end;gap:12px}.head .sp{flex:1}
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
+.btn:hover{background:var(--head)}.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}.btn.pri:hover{background:#496bd6}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr) 320px;gap:16px}
+aside{border:1px solid var(--line);border-radius:8px;background:var(--side);padding:8px;overflow:auto}
+.item{padding:7px 10px;border-radius:6px;cursor:pointer}.item:hover{background:#f2f4f7}.item.on{background:var(--sel)}
+.item b{display:block;font-weight:500}.item small{color:var(--faint);font-size:11px}
+.flow{min-width:0;overflow:auto;display:flex;flex-direction:column;gap:0}
+.fhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.fhead input{height:32px;width:220px;border:1px solid var(--line);border-radius:6px;padding:0 10px}
+.chk{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;white-space:nowrap}.chk input{width:14px;height:14px}.fhead .sp{flex:1}
+.node{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}
+.spine{display:flex;flex-direction:column;align-items:center}.dot{width:10px;height:10px;border-radius:50%;background:#d0d5dd;margin-top:12px;flex:none}
+.dot.pass{background:var(--ok)}.dot.fail{background:var(--del)}.dot.skip{background:var(--warn)}.dot.run{background:var(--primary);animation:p 1s infinite}
+@keyframes p{50%{opacity:.35}}.line{width:1px;flex:1;background:var(--line);margin:4px 0}
+.card{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:#fff}.card.open{border-color:#c7d2fe}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}.crow:hover{background:var(--head)}
+.idx{color:var(--faint);font-size:11px;width:14px}.m{font-weight:600;font-size:11px}.cname{font-weight:500}.curl{color:var(--muted);font-size:11px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;padding:1px 8px;border-radius:10px;background:#f2f4f7;color:var(--muted)}.tag.pass{background:#e8f6f0;color:var(--ok)}.tag.fail{background:#fdecec;color:var(--del)}.tag.skip{background:#fff7e6;color:var(--warn)}.tag.run{background:var(--sel);color:var(--primary)}
+.chev{color:var(--faint);font-size:11px}.cbody{border-top:1px solid var(--row);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}.row input,.row select{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px}.row input.grow{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--head);border:1px solid var(--line);color:var(--muted)}
+.chip.ex{color:var(--primary)}.chip.as{color:var(--ink)}.lbl{font-size:11px;color:var(--muted)}
+.report{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0}
+.rh{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--head)}
+.rb{overflow:auto;padding:6px}.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:12px}.rrow:hover{background:var(--head)}
+.rrow .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms{color:var(--faint);font-size:11px}.err{color:var(--del);font-size:11px;padding:0 8px 6px 26px}
+.sum{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--row)}
+</style></head><body>
+<div class="shell-top"><span class="brand">godraw</span><span class="tab">白板</span><span class="tab">API 工作台</span><span class="env">测试环境 ⌄</span></div>
+<div class="wrap"><div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+<div class="page">
+  <div class="head"><div><div class="eyebrow">AUTOMATED TESTING</div><h1>测试场景</h1><div class="sub">步骤按顺序执行，右侧实时看结果。</div></div><div class="sp"></div><button class="btn" onclick="S.push({name:'新场景 '+(S.length+1),stop:true,steps:[]});si=S.length-1;open=-1;render()">新建场景</button></div>
+  <div class="layout">
+    <aside id="items"></aside>
+    <div class="flow"><div class="fhead"><input id="sname" onchange="S[si].name=this.value;render()"><label class="chk"><input type="checkbox" id="stop" onchange="S[si].stop=this.checked">失败即停</label><div class="sp"></div><button class="btn" onclick="addStep()">+ 步骤</button><button class="btn pri" id="run" onclick="run()">运行</button></div><div id="nodes"></div></div>
+    <div class="report"><div class="rh"><b>执行报告</b></div><div class="sum" id="sum"></div><div class="rb" id="rep"></div></div>
+  </div>
+</div></div>
+<script>
+const MC={GET:'#16a276',POST:'#d49a20',PUT:'#4b85d4',PATCH:'#9772cb',DELETE:'#df6568'};
+const S=[{name:'下单主流程',stop:true,steps:[
+ {n:'创建订单',m:'POST',u:'{{baseUrl}}/orders',st:'idle',ex:[['orderId','$.id']],as:[['status','201']]},
+ {n:'查询订单',m:'GET',u:'{{baseUrl}}/orders/{{orderId}}',st:'idle',ex:[],as:[['status','200'],['body.id','{{orderId}}']]},
+ {n:'取消订单',m:'DELETE',u:'{{baseUrl}}/orders/{{orderId}}',st:'idle',ex:[],as:[['status','204']]}]},
+ {name:'登录冒烟',stop:false,steps:[
+ {n:'登录',m:'POST',u:'{{baseUrl}}/login',st:'idle',ex:[['token','$.token']],as:[['status','200']]},
+ {n:'获取用户信息',m:'GET',u:'{{baseUrl}}/me',st:'idle',ex:[],as:[['status','200']]}]}];
+let si=0,open=0,timers=[],running=false;const $=id=>document.getElementById(id);
+const ST={idle:'待运行',run:'运行中',pass:'通过',fail:'失败',skip:'跳过'};
+function render(){$('items').innerHTML=S.map((s,i)=>`<div class="item ${i==si?'on':''}" onclick="si=${i};open=0;render()"><b>${s.name}</b><small>${s.steps.length} 步骤</small></div>`).join('');
+ const s=S[si];$('sname').value=s.name;$('stop').checked=s.stop;
+ $('nodes').innerHTML=s.steps.map((t,i)=>`<div class="node"><div class="spine"><span class="dot ${t.st}"></span>${i<s.steps.length-1?'<span class="line"></span>':''}</div>
+ <div class="card ${i==open?'open':''}"><div class="crow" onclick="open=${i==open?-1:i};render()"><span class="idx">${i+1}</span><span class="m" style="color:${MC[t.m]}">${t.m}</span><span class="cname">${t.n}</span><span class="curl mono">${t.u}</span><span class="tag ${t.st}">${ST[t.st]}</span><span class="chev">${i==open?'⌃':'⌄'}</span></div>
+ ${i==open?`<div class="cbody"><div class="row"><select style="width:100px">${Object.keys(MC).map(m=>`<option ${m==t.m?'selected':''}>${m}</option>`).join('')}</select><input class="grow mono" value="${t.u}"></div>
+ <div class="chips">${t.ex.map(e=>`<span class="chip ex mono">提取 ${e[0]} ← ${e[1]}</span>`).join('')}${t.as.map(e=>`<span class="chip as mono">断言 ${e[0]} = ${e[1]}</span>`).join('')}<span class="chip" style="cursor:pointer">+ 提取</span><span class="chip" style="cursor:pointer">+ 断言</span></div>
+ <div class="row"><span class="lbl" style="align-self:center">Headers</span><span class="chip mono">Authorization: Bearer {{token}}</span><span class="chip" style="cursor:pointer">+ 参数</span></div></div>`:''}</div></div>`).join('')||'<span class="lbl">还没有步骤。</span>';
+ const c={pass:0,fail:0,skip:0};s.steps.forEach(t=>c[t.st]=(c[t.st]||0)+1);
+ $('sum').innerHTML=`<span class="tag pass">${c.pass||0} 通过</span><span class="tag fail">${c.fail||0} 失败</span><span class="tag skip">${c.skip||0} 跳过</span>`;
+ $('rep').innerHTML=s.steps.map((t,i)=>`<div class="rrow"><span class="dot ${t.st}"></span><span class="n">${i+1}. ${t.n}</span><span class="ms mono">${t.ms||'—'}</span></div>${t.err?`<div class="err">${t.err}</div>`:''}`).join('')||'<span class="lbl" style="padding:8px">运行后这里逐步显示结果。</span>';}
+function addStep(){S[si].steps.push({n:'新步骤',m:'GET',u:'{{baseUrl}}/ping',st:'idle',ex:[],as:[['status','200']]});open=S[si].steps.length-1;render();}
+function run(){if(running)return;running=true;$('run').textContent='取消';$('run').onclick=cancel;const s=S[si];s.steps.forEach(t=>{t.st='idle';t.ms='';t.err='';});render();
+ let i=0;const tick=()=>{if(i>0){const p=s.steps[i-1];p.st=(si==0&&i-1==1)?'fail':'pass';p.ms=(18+i*9)+' ms';if(p.st=='fail'){p.err='断言 body.id = {{orderId}} 不成立';if(s.stop){s.steps.slice(i).forEach(t=>t.st='skip');i=s.steps.length;}}}
+  if(i>=s.steps.length){finish();return;} s.steps[i].st='run';render();i++;timers.push(setTimeout(tick,520));};tick();}
+function cancel(){timers.forEach(clearTimeout);timers=[];S[si].steps.forEach(t=>{if(t.st=='run')t.st='idle';});finish();}
+function finish(){running=false;$('run').textContent='运行';$('run').onclick=run;render();}
+render();
+</script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>白板同窗化 · 三方向初稿</title>
+<style>
+body{font:14px/1.6 -apple-system,"PingFang SC",sans-serif;color:#344054;margin:0;padding:32px;background:#f9fafb}
+h1{font-size:22px}p{color:#667085}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+a.card{display:block;background:#fff;border:1px solid #eaecf0;border-radius:10px;padding:16px;text-decoration:none;color:#344054}
+a.card:hover{border-color:#587df1}a.card b{font-size:15px}a.card small{display:block;color:#667085;margin:6px 0 10px}
+iframe{width:100%;height:220px;border:1px solid #eaecf0;border-radius:6px;pointer-events:none}
+.note{margin-top:18px;font-size:12px;color:#98a2b3}
+</style></head><body>
+<h1>白板同窗化 · 三方向可交互初稿</h1>
+<p>方案：单窗双模式，顶栏/轨原地切换，不再 NewWindow。三方向为同 token 下三种布局。画布可真画（画笔/矩形/箭头/文本/橡皮/选择），色板、zoom、文档与模式切换均联动。</p>
+<div class="grid">
+  <a class="card" href="dir-1.html"><b>方向一 · 顶栏模式 + 三栏工作区</b><small>220 文档栏 + 画布 + 260 可收起样式面板 + 32 状态条。迁移成本最低。</small><iframe src="dir-1.html"></iframe></a>
+  <a class="card" href="dir-2.html"><b>方向二 · 轨页 + 浮动工具</b><small>白板进 56 轨；文档标签 + 满铺画布 + 浮动工具竖条/样式卡/zoom pill。画布最大。</small><iframe src="dir-2.html"></iframe></a>
+  <a class="card" href="dir-3.html"><b>方向三 · 分屏共存</b><small>API 页右侧 30/40/50% 可调分屏，divider 可拖；边调试边对照草图。</small><iframe src="dir-3.html"></iframe></a>
+</div>
+<p class="note">备选三版见 <a href="thumbs.html">thumbs.html</a>。选定后原话记入 direction-approved.md 再原生实现。</p>
+</body></html>

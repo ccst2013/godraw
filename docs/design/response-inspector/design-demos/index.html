@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godraw 接口响应区 · 三方向</title>
+<style>
+:root{font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#344054;background:#f5f6f9;--ink:#1d2939;--muted:#596579;--line:#e3e7ee;--blue:#3459bf;--select:#ebeffd}
+*{box-sizing:border-box}body{margin:0}main{max-width:1280px;padding:0 32px 32px;margin:auto}a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}a:active{color:#263f87;background:#e4eafc}h1,h2,h3,p,figure{margin:0}
+.top{min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ink)}.wordmark svg{width:18px;height:18px;color:var(--muted)}.top a,.reference a,.artifacts a{display:inline-flex;align-items:center;min-height:44px;font-size:13px}.lead{padding:24px 0 19px}.lead h1{font-size:30px;line-height:1.25;letter-spacing:-.035em;color:var(--ink);font-weight:700}.lead p{margin-top:7px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dfe4ec;border-radius:8px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px 10px}.card-head h2{font-size:16px;color:var(--ink)}.tag{display:inline-flex;flex:none;align-items:center;border-radius:4px;background:#f1f3f7;color:var(--muted);padding:1px 6px;font-size:12px}.tag.suggest{background:var(--select);color:var(--blue)}.picture{display:block;margin:0 12px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fcfcfd}.picture img{display:block;width:100%;aspect-ratio:690/278;object-fit:contain}.picture:focus-visible{outline-offset:2px}.brief{display:flex;flex:1;flex-direction:column;gap:5px;padding:11px 12px;color:var(--muted)}.brief b{color:var(--ink);font-weight:600}.actions{display:flex;gap:5px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 12px;border-top:1px solid var(--line);background:#fcfcfd}.actions a{display:inline-flex;min-height:44px;align-items:center;white-space:nowrap;font-size:13px}.actions .open{padding:0 9px;border:1px solid #dbe2f8;border-radius:5px;background:#f2f5ff;text-decoration:none;font-weight:650}.actions .open:hover{background:var(--select)}.actions .open:active{background:#dde7fc}
+.reference{margin-top:17px;display:grid;grid-template-columns:minmax(190px,1fr) minmax(350px,2fr);align-items:start;gap:6px 18px;border-top:1px solid var(--line);padding-top:10px}.reference h2{font-size:14px;color:var(--ink);padding-top:10px}.reference p{color:var(--muted);font-size:13px}.reference nav,.artifacts{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}.artifacts{grid-column:1/-1;border-top:1px solid var(--line)}
+@media(max-width:890px){main{padding-inline:18px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:minmax(185px,1fr) minmax(0,1.7fr);align-content:start}.card-head{grid-column:1;grid-row:1}.picture{grid-column:2;grid-row:1/3;margin:12px 12px 9px 0;align-self:center}.brief{grid-column:1;grid-row:2;padding-top:0}.actions{grid-column:1/-1}.reference{grid-template-columns:1fr}}
+@media(max-width:570px){:root{font-size:16px}main{padding:0 12px 18px}.lead{padding:17px 0 13px}.lead h1{font-size:24px}.card{display:flex}.picture{margin:0 12px;align-self:stretch}.brief{padding-top:10px}.reference p{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="wordmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 7-7M3 21h18"/></svg>godraw</div><a href="thumbs.html">浏览六格候选</a></header>
+<div class="lead"><h1>接口响应区的三种读法</h1><p>同一份订单响应。打开原型，试读 Body、响应头和实际请求。所有示例均离线。</p></div>
+<section class="cards" aria-label="三套可交互原型">
+<article class="card">
+<header class="card-head"><h2>方向一 · 原版页签</h2><span class="tag suggest">推荐</span></header>
+<a class="picture" href="../refs/shots/dir-1-body.png" aria-label="方向一完整截图"><img src="../refs/shots/dir-1-crop.png" alt="Body、响应头、实际请求横排；JSON/Text 在右侧"></a>
+<div class="brief"><p><b>正文占满整宽。</b> 顶部页签和内容跟随原版，长响应和长 URL 有更多阅读空间。</p><p>一次只看一个视图。</p></div>
+<div class="actions"><a class="open" href="dir-1.html">打开方向一</a><a href="../refs/shots/dir-1-headers.png">响应头截图</a><a href="../refs/shots/dir-1-request.png">实际请求截图</a></div>
+</article>
+<article class="card">
+<header class="card-head"><h2>方向二 · 左栏检视</h2><span class="tag">频繁切换</span></header>
+<a class="picture" href="../refs/shots/dir-2-body.png" aria-label="方向二完整截图"><img src="../refs/shots/dir-2-crop.png" alt="左侧固定响应分类，右侧显示当前视图和格式操作"></a>
+<div class="brief"><p><b>分类留在左侧。</b> 右边只显示当前视图和对应操作。</p><p>桌面少一段正文宽度，窄窗改用横排页签。</p></div>
+<div class="actions"><a class="open" href="dir-2.html">打开方向二</a><a href="../refs/shots/dir-2-headers.png">响应头截图</a><a href="../refs/shots/dir-2-request.png">实际请求截图</a></div>
+</article>
+<article class="card">
+<header class="card-head"><h2>方向三 · 报文分段</h2><span class="tag">并读与核对</span></header>
+<a class="picture" href="../refs/shots/dir-3-body.png" aria-label="方向三完整截图"><img src="../refs/shots/dir-3-crop.png" alt="Body、响应头和实际请求在同一条滚动面板中独立展开"></a>
+<div class="brief"><p><b>三个部分可同时展开。</b> 展开后可以在一条滚动区核对请求与响应。</p><p>打开的区块越多，需要滚动的内容越多。</p></div>
+<div class="actions"><a class="open" href="dir-3.html">打开方向三</a><a href="../refs/shots/dir-3-headers.png">响应头截图</a><a href="../refs/shots/dir-3-request.png">实际请求截图</a></div>
+</article>
+</section>
+<section class="reference" aria-labelledby="ref-title">
+<div><h2 id="ref-title">apifox-wails 源码对照</h2><p>使用实际组件渲染离线夹具。</p></div>
+<nav aria-label="原版三个视图"><a href="../refs/shots/reference-apifox-body.png">Body</a><a href="../refs/shots/reference-apifox-headers.png">响应头</a><a href="../refs/shots/reference-apifox-request.png">实际请求</a></nav>
+<div class="artifacts"><a href="../spec.md">共同规格</a><a href="../directions.md">六张方向卡</a><a href="../verification.md">验证记录</a></div>
+</section>
+</main>
+</body>
+</html>

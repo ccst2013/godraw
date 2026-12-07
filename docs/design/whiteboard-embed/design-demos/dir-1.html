@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>方向一 · 顶栏模式 + 三栏工作区</title>
+<style>
+:root{--primary:#587df1;--sel:#ebeffd;--line:#eaecf0;--head:#f9fafb;--side:#fcfcfd;--muted:#667085;--faint:#98a2b3;--ink:#344054;--row:#f0f1f4}
+*{box-sizing:border-box;margin:0}body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff}
+.mono{font-family:ui-monospace,Menlo,monospace}.top{height:46px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+.brand{font-weight:600}.tab{padding:4px 10px;border-radius:6px;color:var(--muted);cursor:pointer}.tab.on{background:var(--sel);color:var(--primary)}
+.save{margin-left:auto;color:var(--faint);font-size:12px}.wrap{height:calc(100vh - 46px);display:flex}
+.board{flex:1;min-width:0;display:grid;grid-template-columns:220px minmax(0,1fr) 260px}
+.board.nostyle{grid-template-columns:220px minmax(0,1fr)}
+aside{border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;min-height:0}
+.ah{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.ah button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px}
+aside input{margin:8px 10px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px}
+.items{overflow:auto;padding:4px}.item{padding:7px 10px;border-radius:6px;cursor:pointer}.item:hover{background:#f2f4f7}.item.on{background:var(--sel)}
+.item b{display:block;font-weight:500}.item small{color:var(--faint);font-size:11px}
+.center{min-width:0;display:flex;flex-direction:column}.canvas-wrap{flex:1;min-height:0;position:relative;background:#fff}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.status{height:32px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted);font-size:11px;background:var(--head)}
+.status .sp{flex:1}.zbtn{border:1px solid var(--line);background:#fff;border-radius:5px;width:22px;height:22px;cursor:pointer;color:var(--muted)}
+.panel{border-left:1px solid var(--line);background:var(--side);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.panel h4{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw i{width:20px;height:20px;border-radius:5px;cursor:pointer;border:1px solid rgba(0,0,0,.08)}.sw i.on{outline:2px solid var(--primary);outline-offset:1px}
+.row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.row input[type=range]{flex:1}
+.tools{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff}
+.tools button{width:28px;height:28px;border:1px solid transparent;background:none;border-radius:6px;cursor:pointer;color:var(--muted);font-size:13px}
+.tools button.on{background:var(--sel);color:var(--primary);border-color:#c7d2fe}
+.api{flex:1;display:none;grid-template-columns:220px minmax(0,1fr)}.api.on{display:grid}
+.api .tree{border-right:1px solid var(--line);background:var(--side);padding:10px}.api .tree div{padding:6px 8px;border-radius:6px;font-size:12px}
+.api .tree div.on{background:var(--sel)}.api .edit{padding:18px}.api .edit h2{font-size:16px;margin-bottom:10px}
+.api .box{border:1px solid var(--line);border-radius:8px;height:120px;background:var(--head)}
+.hide{display:none}
+</style></head><body>
+<div class="top"><span class="brand">godraw</span><span class="tab on" id="tb" onclick="mode('board')">白板</span><span class="tab" id="ta" onclick="mode('api')">API 工作台</span><span class="save">已保存 · 本地</span></div>
+<div class="wrap">
+  <div class="board" id="board">
+    <aside><div class="ah"><span>文档 <span id="cnt"></span></span><button onclick="addDoc()">＋</button></div><input placeholder="搜索文档" oninput="q=this.value;renderDocs()"><div class="items" id="docs"></div></aside>
+    <div class="center">
+      <div class="tools" id="tools"></div>
+      <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+      <div class="status"><button class="zbtn" onclick="setZoom(zoom-0.1)">−</button><span class="mono" id="zl">100%</span><button class="zbtn" onclick="setZoom(zoom+0.1)">＋</button><button class="zbtn" style="width:auto;padding:0 8px" onclick="setZoom(1)">适应</button><span class="sp"></span><span id="sc"></span><span>·</span><span>已保存</span><button class="zbtn" style="width:auto;padding:0 8px" onclick="toggleStyle()">样式面板</button></div>
+    </div>
+    <div class="panel" id="panel">
+      <div><h4>描边</h4><div class="sw" id="sw"></div></div>
+      <div><h4>线宽</h4><div class="row"><input type="range" min="1" max="8" value="2" oninput="lw=+this.value;redraw()"><span class="mono" id="lwl">2</span></div></div>
+      <div><h4>不透明度</h4><div class="row"><input type="range" min="20" max="100" value="100" oninput="op=+this.value/100;redraw()"><span class="mono">100</span></div></div>
+      <div><h4>虚线</h4><div class="row"><label><input type="checkbox" onchange="dash=this.checked;redraw()"> 使用虚线</label></div></div>
+      <div><h4>填充</h4><div class="row"><label><input type="checkbox" onchange="fill=this.checked;redraw()"> 半透明填充</label></div></div>
+    </div>
+  </div>
+  <div class="api" id="api"><div class="tree"><div class="on">📁 订单服务</div><div style="padding-left:20px">GET /orders</div><div style="padding-left:20px">POST /orders</div><div>📁 用户服务</div></div><div class="edit"><h2>GET /orders</h2><div class="box"></div><p style="color:var(--muted);margin-top:10px;font-size:12px">API 工作台内容原地保留，切回白板不丢选中与滚动。</p></div></div>
+</div>
+<script>
+const COLORS=['#344054','#587df1','#16a276','#d49a20','#df6568','#9772cb'];
+const TOOLS=[['select','⌖'],['pen','✎'],['rect','▭'],['arrow','→'],['text','T'],['erase','⌫']];
+const DOCS=[{name:'产品流程草图',shapes:[{t:'rect',x:60,y:50,w:170,h:80,c:'#344054'},{t:'arrow',x:230,y:90,w:110,h:0,c:'#587df1'},{t:'rect',x:340,y:50,w:150,h:80,c:'#16a276'},{t:'text',x:80,y:95,s:'下单服务',c:'#344054'}]},{name:'架构草稿',shapes:[{t:'rect',x:100,y:70,w:210,h:110,c:'#9772cb'},{t:'text',x:130,y:130,s:'Gateway',c:'#344054'}]},{name:'空白草稿',shapes:[]}];
+let di=0,tool='pen',color=COLORS[0],zoom=1,lw=2,op=1,dash=false,fill=false,sel=-1,q='',drag=null,styleOn=true;
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
+function mode(m){$('tb').classList.toggle('on',m=='board');$('ta').classList.toggle('on',m=='api');$('board').style.display=m=='board'?'grid':'none';$('api').classList.toggle('on',m=='api');if(m=='board')size();}
+function renderDocs(){$('cnt').textContent=DOCS.length;$('docs').innerHTML=DOCS.map((d,i)=>d.name.includes(q)?`<div class="item ${i==di?'on':''}" onclick="di=${i};sel=-1;renderDocs();redraw()"><b>${d.name}</b><small>${d.shapes.length} 形状 · 今天</small></div>`:'').join('');}
+function addDoc(){DOCS.push({name:'新草稿 '+(DOCS.length+1),shapes:[]});di=DOCS.length-1;renderDocs();redraw();}
+function renderTools(){$('tools').innerHTML=TOOLS.map(t=>`<button class="${tool==t[0]?'on':''}" title="${t[0]}" onclick="tool='${t[0]}';sel=-1;renderTools();redraw()">${t[1]}</button>`).join('');}
+function renderSw(){$('sw').innerHTML=COLORS.map(c=>`<i class="${c==color?'on':''}" style="background:${c}" onclick="color='${c}';renderSw();redraw()"></i>`).join('');}
+function toggleStyle(){styleOn=!styleOn;$('panel').classList.toggle('hide',!styleOn);$('board').classList.toggle('nostyle',!styleOn);size();}
+function setZoom(z){zoom=Math.min(3,Math.max(.3,z));$('zl').textContent=Math.round(zoom*100)+'%';redraw();}
+function size(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;redraw();}
+function shapes(){return DOCS[di].shapes;}
+function redraw(){const w=cv.width/devicePixelRatio,h=cv.height/devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cx.clearRect(0,0,w,h);
+ cx.fillStyle='#f0f1f4';for(let x=12;x<w;x+=24)for(let y=12;y<h;y+=24){cx.beginPath();cx.arc(x,y,1,0,7);cx.fill();}
+ if(!shapes().length){cx.fillStyle='#98a2b3';cx.font='13px -apple-system';cx.fillText('从上方工具开始画',w/2-50,h/2);}
+ cx.save();cx.scale(zoom,zoom);cx.lineWidth=lw;cx.globalAlpha=op;cx.setLineDash(dash?[6,4]:[]);
+ shapes().forEach((s,i)=>{cx.strokeStyle=s.c;cx.fillStyle=s.c+'22';
+  if(s.t=='rect'){cx.beginPath();cx.rect(s.x,s.y,s.w,s.h);if(fill)cx.fill();cx.stroke();}
+  else if(s.t=='arrow'){cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x+s.w,s.y+s.h);cx.stroke();cx.beginPath();cx.moveTo(s.x+s.w,s.y+s.h);cx.lineTo(s.x+s.w-8,s.y+s.h-4);cx.moveTo(s.x+s.w,s.y+s.h);cx.lineTo(s.x+s.w-8,s.y+s.h+4);cx.stroke();}
+  else if(s.t=='text'){cx.fillStyle=s.c;cx.font='13px -apple-system';cx.fillText(s.s,s.x,s.y);}
+  else if(s.t=='pen'){cx.beginPath();s.pts.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();}
+  if(i==sel){cx.setLineDash([3,3]);cx.strokeStyle='#587df1';cx.strokeRect((s.x||s.pts[0][0])-4,(s.y||s.pts[0][1])-4,(s.w||60)+8,(s.h||20)+8);cx.setLineDash(dash?[6,4]:[]);}});
+ cx.restore();$('sc').textContent=shapes().length+' 形状';$('lwl').textContent=lw;}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/zoom,(e.clientY-r.top)/zoom];}
+function hit(p){const a=shapes();for(let i=a.length-1;i>=0;i--){const s=a[i];const x=s.x??s.pts[0][0],y=s.y??s.pts[0][1],w=s.w??60,h=s.h??20;if(p[0]>=x-4&&p[0]<=x+w+4&&p[1]>=y-4&&p[1]<=y+h+4)return i;}return -1;}
+cv.addEventListener('pointerdown',e=>{const p=pos(e);cv.setPointerCapture(e.pointerId);
+ if(tool=='select'){sel=hit(p);redraw();return;}
+ if(tool=='erase'){const i=hit(p);if(i>=0){shapes().splice(i,1);sel=-1;redraw();}return;}
+ if(tool=='text'){shapes().push({t:'text',x:p[0],y:p[1],s:'文本',c:color});redraw();return;}
+ drag={t:tool,x:p[0],y:p[1],pts:[p],c:color};});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);if(drag.t=='pen')drag.pts.push(p);else{drag.w=p[0]-drag.x;drag.h=p[1]-drag.y;}
+ const s=shapes();if(drag.t=='pen'){if(!drag.live){drag.live={t:'pen',pts:drag.pts,c:drag.c};s.push(drag.live);}else drag.live.pts=drag.pts;}
+ else if(!drag.live){drag.live={t:drag.t,x:drag.x,y:drag.y,w:drag.w,h:drag.h,c:drag.c};s.push(drag.live);}else{drag.live.w=drag.w;drag.live.h=drag.h;}
+ redraw();});
+cv.addEventListener('pointerup',()=>{drag=null;renderDocs();redraw();});
+addEventListener('resize',size);renderDocs();renderTools();renderSw();size();
+</script></body></html>

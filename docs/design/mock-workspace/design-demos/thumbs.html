@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Mock 重设计 · 六候选缩略图</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#15161a;color:#e8e9ec;font:13px/1.5 -apple-system,"PingFang SC",sans-serif;padding:18px}
+h1{font-size:16px;font-weight:600;margin-bottom:4px}
+p.sub{font-size:12px;color:#9aa0aa;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,480px);gap:14px}
+figure{width:480px}
+.frame{width:480px;height:300px;overflow:hidden;border-radius:8px;border:1px solid #2a2c33;position:relative;background:#fff}
+figcaption{font-size:12px;color:#b6bac2;padding:7px 2px}
+figcaption b{color:#fff}
+.pick{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;background:#5E6AD2;color:#fff;margin-left:6px;vertical-align:1px}
+.alt{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;background:#3a3d45;color:#c8ccd4;margin-left:6px;vertical-align:1px}
+.mono{font-family:Menlo,monospace}
+/* shell strip */
+.shell{height:22px;background:#f4f5f7;border-bottom:1px solid #e3e5e9;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:9px;color:#667085}
+.shell .rail{position:absolute;left:0;top:22px;bottom:0;width:26px;background:#f4f5f7;border-right:1px solid #e3e5e9}
+/* A linear dark */
+.a{background:#08090A;color:#e6e8ee;padding:10px 12px 10px 38px;height:278px}
+.a .cards{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin:8px 0}
+.a .card{border:1px solid #23252b;border-radius:8px;padding:8px 10px;background:linear-gradient(180deg,#0d0e12,#0a0b0e)}
+.a .card .k{font-size:9px;color:#8b8f9a;letter-spacing:.4px}
+.a .card .v{font:600 15px Menlo,monospace;color:#fff;margin-top:3px}
+.a .card .v.accent{color:#828fff}
+.a .body{display:grid;grid-template-columns:150px 1fr;gap:10px}
+.a .list{border:1px solid #23252b;border-radius:8px;padding:6px}
+.a .row{padding:5px 6px;border-radius:5px;font-size:10px;display:flex;gap:6px;align-items:center}
+.a .row.on{background:#1a1c22;box-shadow:inset 2px 0 0 #5E6AD2}
+.a .m{font:700 8px Menlo,monospace;color:#4cb782}
+.a .m.post{color:#d49a20}
+.a .code{border:1px solid #23252b;border-radius:8px;background:#0d0e12;padding:8px;font:9px/1.7 Menlo,monospace;color:#a6adbb;box-shadow:0 0 24px rgba(94,106,210,.12)}
+.a .code .s{color:#828fff}
+/* B swiss */
+.b{background:#fff;color:#000;padding:10px 12px 10px 38px;height:278px;font-family:Inter,-apple-system,sans-serif}
+.b .bar{display:flex;align-items:center;gap:10px;border-bottom:1px solid #000;padding-bottom:7px;font-size:10px}
+.b .bar .t{font-weight:700;letter-spacing:-.2px;font-size:12px}
+.b .bar .url{font:10px Menlo,monospace}
+.b .bar .btn{margin-left:auto;background:#000;color:#fff;padding:3px 9px;font-size:9px}
+.b table{width:100%;border-collapse:collapse;font-size:10px;margin-top:6px}
+.b th{text-align:left;font-size:8px;letter-spacing:.8px;color:#888;border-bottom:1px solid #e5e5e5;padding:4px 6px;font-weight:500}
+.b td{border-bottom:1px solid #e5e5e5;padding:5px 6px}
+.b td.m{font:700 9px Menlo,monospace}
+.b tr.open td{border-bottom:0}
+.b .exp{background:#fafafa;border-bottom:1px solid #e5e5e5;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:9px;color:#444}
+.b .exp .f{border:1px solid #e5e5e5;background:#fff;padding:4px 6px}
+.b .exp .receipt{grid-column:1/-1;font:9px/1.6 Menlo,monospace;border:1px solid #000;padding:6px;background:#fff}
+/* R1 apifox */
+.r1{background:#fff;color:#344054;height:278px;padding-left:26px}
+.r1 .head{padding:8px 12px 6px;border-bottom:1px solid #eaecf0}
+.r1 .eyebrow{font-size:7px;letter-spacing:1px;color:#98a2b3}
+.r1 h2{font-size:13px;font-weight:600;margin:2px 0}
+.r1 .addr{background:#f9fafb;border-block:1px solid #eaecf0;padding:4px 12px;font:8px Menlo,monospace;color:#587df1}
+.r1 .lay{display:grid;grid-template-columns:120px 1fr;height:200px}
+.r1 .list{background:#fcfcfd;border-right:1px solid #eaecf0;padding:4px}
+.r1 .it{padding:5px 6px;font-size:9px;border-radius:3px}
+.r1 .it.on{background:#ebeffd}
+.r1 .it .m{font:700 7px Menlo,monospace;color:#16a276;margin-right:4px}
+.r1 .it .m.post{color:#d49a20}
+.r1 .it code{display:block;font:7px Menlo,monospace;color:#98a2b3;margin:2px 0 0 22px}
+.r1 .form{padding:8px 12px;font-size:8px;color:#667085}
+.r1 .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.r1 .f{border:1px solid #d0d5dd;border-radius:4px;padding:3px 6px;color:#344054;background:#fff;margin-top:2px}
+.r1 .ta{border:1px solid #d0d5dd;border-radius:4px;font:7px/1.6 Menlo,monospace;padding:4px 6px;margin-top:6px;height:52px;color:#475467}
+/* R2 mockoon */
+.r2{background:#1e222a;color:#d5d9e0;height:278px;padding:10px 12px 10px 38px;display:grid;grid-template-columns:140px 1fr;gap:10px}
+.r2 .tree{border-right:1px solid #31363f;padding-right:8px;font-size:9px}
+.r2 .tree .env{font-size:8px;color:#8b919c;letter-spacing:.6px;margin-bottom:6px}
+.r2 .tree .r{padding:4px 5px;border-radius:4px;display:flex;gap:5px}
+.r2 .tree .r.on{background:#2a303b}
+.r2 .tree .m{font:700 7px Menlo,monospace;color:#61afef}
+.r2 .tabs{display:flex;gap:4px;margin-bottom:6px}
+.r2 .tab{font-size:8px;padding:3px 8px;border-radius:4px 4px 0 0;background:#2a303b}
+.r2 .tab.on{background:#3b4250;color:#fff}
+.r2 .ed{background:#282c34;border-radius:6px;padding:8px;font:8px/1.7 Menlo,monospace;color:#abb2bf}
+.r2 .ed .k{color:#e06c75}.r2 .ed .s{color:#98c379}
+/* W2 neo */
+.w2{background:#f5f1e8;height:278px;padding:10px 12px 10px 38px}
+.w2 h3{font:800 16px/1.1 Inter,sans-serif;color:#08080D;letter-spacing:-.4px}
+.w2 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.w2 .c{border:2.5px solid #08080D;box-shadow:4px 4px 0 #08080D;padding:7px 8px;font-size:9px;color:#08080D}
+.w2 .c.p{background:#5200FF;color:#fff}
+.w2 .c.y{background:#F8E000}
+.w2 .c.g{background:#00E5A0}
+.w2 .c .m{font:800 8px Menlo,monospace}
+.w2 .c .path{font:7px Menlo,monospace;opacity:.8}
+/* E2 song */
+.e2{background:#EDE0BC;height:278px;padding:12px 14px 12px 40px;color:#2b2417;position:relative}
+.e2 .leaf{border:2px solid #2b2417;outline:1px solid #2b2417;outline-offset:3px;height:250px;display:flex;flex-direction:row-reverse;justify-content:center;gap:0;padding:8px 10px}
+.e2 .col{writing-mode:vertical-rl;font:10px/1.9 "Noto Serif SC",serif;border-left:1px solid #6b5f45;padding:0 5px;height:100%}
+.e2 .col:first-child{border-left:0}
+.e2 .col .zhu{color:#9E2A1D;font-size:8px}
+.e2 .fish{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #2b2417}
+</style></head>
+<body>
+<h1>本地 Mock 页重设计 · 六个候选</h1>
+<p class="sub">轮盘 S=01：web#2 新粗野主义、east#2 宋刻本。标「入选」的三张做完整版（dir-1/2/3），其余为备选。</p>
+<div class="grid">
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="a"><div style="display:flex;align-items:center;font-size:11px;font-weight:600">Mock 服务<span style="margin-left:auto;font-size:8px;color:#4cb782">● RUNNING</span></div>
+<div class="cards"><div class="card"><div class="k">LISTENING</div><div class="v accent">127.0.0.1:45231</div></div><div class="card"><div class="k">REQUESTS</div><div class="v">128</div></div><div class="card"><div class="k">AVG LATENCY</div><div class="v">36ms</div></div></div>
+<div class="body"><div class="list"><div class="row on"><span class="m">GET</span>/users/{id}</div><div class="row"><span class="m post">POST</span>/users</div><div class="row"><span class="m">GET</span>/health</div></div>
+<div class="code">{<br>&nbsp;&nbsp;<span class="s">"id"</span>: 1,<br>&nbsp;&nbsp;<span class="s">"name"</span>: <span class="s">"Ada"</span>,<br>&nbsp;&nbsp;<span class="s">"role"</span>: <span class="s">"admin"</span><br>}</div></div></div></div>
+<figcaption><b>D-A · Linear 暗色监控台</b><span class="pick">入选 dir-2</span><br>服务体征 bento 卡置顶，单蓝紫 accent，发丝线。</figcaption></figure>
+
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="b"><div class="bar"><span class="t">MOCK</span><span>● running</span><span class="url">http://127.0.0.1:45231</span><span>128 req</span><span class="btn">STOP</span></div>
+<table><tr><th>METHOD</th><th>PATH</th><th>NAME</th><th>STATUS</th><th>ON</th></tr>
+<tr class="open"><td class="m">GET</td><td class="mono">/users/{id}</td><td>用户详情</td><td class="mono">200</td><td>■</td></tr>
+<tr><td colspan="5" style="padding:0"><div class="exp"><div><div>状态码</div><div class="f mono">200</div></div><div><div>延迟</div><div class="f mono">120 ms</div></div><div class="receipt">HTTP/1.1 200 OK · 36ms · 58B<br>{"id":1,"name":"Ada","role":"admin"}</div></div></td></tr>
+<tr><td class="m">POST</td><td class="mono">/users</td><td>创建用户</td><td class="mono">201</td><td>■</td></tr>
+<tr><td class="m">GET</td><td class="mono">/health</td><td>健康检查</td><td class="mono">200</td><td>■</td></tr></table></div></div>
+<figcaption><b>D-B · Swiss 黑白表格</b><span class="pick">入选 dir-3</span><br>无侧栏：全宽路由表，点行行内展开定义与回执。</figcaption></figure>
+
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="r1"><div class="head"><div class="eyebrow">LOCAL DEVELOPMENT</div><h2>Mock 工作台</h2></div>
+<div class="addr">http://127.0.0.1:45231 · 已处理 128 个请求</div>
+<div class="lay"><div class="list"><div class="it on"><span class="m">GET</span>用户详情<code>/users/{id}</code></div><div class="it"><span class="m post">POST</span>创建用户<code>/users</code></div><div class="it"><span class="m">GET</span>健康检查<code>/health</code></div></div>
+<div class="form"><div class="g"><div>路由名称<div class="f">用户详情</div></div><div>HTTP 方法<div class="f">GET</div></div></div><div style="margin-top:5px">响应体</div><div class="ta">{ "id": 1, "name": "Ada" }</div></div></div></div></div>
+<figcaption><b>R1 · 原产品还原</b><span class="pick">入选 dir-1</span><br>apifox-wails token：页头/地址条/左 230 列表/右表单。</figcaption></figure>
+
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="r2"><div class="tree"><div class="env">LOCAL · 45231</div><div class="r on"><span class="m">GET</span>/users/{id}</div><div class="r"><span class="m" style="color:#d19a66">POST</span>/users</div><div class="r"><span class="m">GET</span>/health</div></div>
+<div><div class="tabs"><span class="tab on">200 Success</span><span class="tab">401 Unauthorized</span><span class="tab">＋</span></div>
+<div class="ed">{<br>&nbsp;&nbsp;<span class="k">"id"</span>: <span class="s">{{urlParam 'userId'}}</span>,<br>&nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">{{faker 'person.fullName'}}</span><br>}</div></div></div></div>
+<figcaption><b>R2 · Mockoon 深色多响应</b><span class="alt">备选</span><br>响应状态 tab 是一等公民；与单响应模型不符。</figcaption></figure>
+
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="w2"><h3>本地 Mock，<br>四条路由在跑。</h3><div class="cards"><div class="c p"><div class="m">GET 200</div>用户详情<div class="path">/users/{id}</div></div><div class="c y"><div class="m">POST 201</div>创建用户<div class="path">/users</div></div><div class="c g"><div class="m">GET 200</div>健康检查<div class="path">/health</div></div><div class="c"><div class="m">DELETE 204</div>删除会话<div class="path">/sessions/{id}</div></div></div></div></div>
+<figcaption><b>W2 · 新粗野主义撞色</b><span class="alt">备选</span><br>轮盘 web#2：粗描边硬投影撞色卡；工具页偏过头。</figcaption></figure>
+
+<figure><div class="frame"><div class="shell">godraw · 白板 / API 工作台<span style="margin-left:auto">环境</span></div><div class="rail"></div>
+<div class="e2"><div class="leaf"><div class="col">用戶詳情<span class="zhu">二百</span></div><div class="col">創建用戶<span class="zhu">二百零一</span></div><div class="col">健康檢查<span class="zhu">二百</span></div><div class="col">刪除會話<span class="zhu">停用</span></div></div><div class="fish"></div></div></div>
+<figcaption><b>E2 · 宋刻本版式</b><span class="alt">备选</span><br>轮盘 east#2：竖排界栏鱼尾朱批；伤可用性。</figcaption></figure>
+</div>
+</body></html>

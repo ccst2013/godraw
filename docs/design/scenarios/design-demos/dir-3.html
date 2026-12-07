@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>方向三 · 表驱动 + 抽屉</title>
+<style>
+:root{--primary:#587df1;--sel:#ebeffd;--line:#eaecf0;--head:#f9fafb;--side:#fcfcfd;--muted:#667085;--faint:#98a2b3;--ink:#344054;--ok:#16a276;--warn:#d49a20;--del:#df6568;--row:#f0f1f4}
+*{box-sizing:border-box;margin:0}body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff}
+.mono{font-family:ui-monospace,Menlo,monospace}.shell-top{height:46px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+.brand{font-weight:600}.tab{padding:4px 10px;border-radius:6px;color:var(--muted)}.tab.on{background:var(--sel);color:var(--primary)}
+.env{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--muted)}
+.wrap{display:flex;height:calc(100vh - 46px)}.rail{width:56px;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
+.rail i{width:20px;height:20px;border-radius:5px;background:#e4e7ec;display:block}.rail i.on{background:var(--primary)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 22px;gap:12px;position:relative;overflow:hidden}
+.eyebrow{font-size:10px;letter-spacing:.12em;color:var(--faint)}h1{font-size:19px;font-weight:600}.sub{color:var(--muted);font-size:12px}
+.head{display:flex;align-items:flex-end;gap:12px}.head .sp{flex:1}
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
+.btn:hover{background:var(--head)}.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}.btn.pri:hover{background:#496bd6}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:8px}
+th{height:30px;background:var(--head);font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:0 10px;border-bottom:1px solid var(--line)}
+td{height:36px;padding:0 10px;border-bottom:1px solid var(--row);font-size:12px}tr:last-child td{border-bottom:0}
+tr.sc{cursor:pointer}tr.sc:hover td{background:var(--head)}.chev{color:var(--faint);font-size:11px}
+.sub-wrap{padding:8px 12px 12px 34px;background:var(--side)}.sub-wrap table{border-radius:6px}.sub-wrap td{height:30px;font-size:11px}
+.m{font-weight:600;font-size:11px}.tag{font-size:11px;padding:1px 8px;border-radius:10px;background:#f2f4f7;color:var(--muted)}
+.tag.pass{background:#e8f6f0;color:var(--ok)}.tag.fail{background:#fdecec;color:var(--del)}.tag.skip{background:#fff7e6;color:var(--warn)}.tag.run{background:var(--sel);color:var(--primary)}
+.ops button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:12px;padding:2px 5px}.ops button:hover{color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#d0d5dd}.dot.pass{background:var(--ok)}.dot.fail{background:var(--del)}.dot.skip{background:var(--warn)}.dot.run{background:var(--primary);animation:p 1s infinite}
+@keyframes p{50%{opacity:.35}}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(16,24,40,.08);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .18s ease}
+.drawer.open{transform:none}.dh{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dh .sp{flex:1}.sum{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--row)}.db{overflow:auto;padding:6px}
+.rrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:12px}.rrow .n{flex:1}.ms{color:var(--faint);font-size:11px}.err{color:var(--del);font-size:11px;padding:0 8px 6px 26px}
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.32);display:none;align-items:flex-start;justify-content:center;padding-top:8vh}.mask.open{display:flex}
+.modal{width:640px;background:#fff;border-radius:10px;box-shadow:0 18px 50px rgba(16,24,40,.25);padding:18px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:16px;font-weight:600}.tabs{height:38px;display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:0 14px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}.tabs button.on{color:var(--primary);border-bottom-color:var(--primary)}
+.row{display:flex;gap:8px;align-items:center}.row input,.row select{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px}.row input.grow{flex:1}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:180px}.lbl{font-size:11px;color:var(--muted)}.foot{display:flex;justify-content:flex-end;gap:8px}
+</style></head><body>
+<div class="shell-top"><span class="brand">godraw</span><span class="tab">白板</span><span class="tab">API 工作台</span><span class="env">测试环境 ⌄</span></div>
+<div class="wrap"><div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+<div class="page">
+  <div class="head"><div><div class="eyebrow">AUTOMATED TESTING</div><h1>测试场景</h1><div class="sub">场景一表总览；展开看步骤，编辑走弹窗，报告右抽屉。</div></div><div class="sp"></div><button class="btn" onclick="S.push({name:'新场景 '+(S.length+1),stop:true,steps:[],last:''});exp=S.length-1;render()">新建场景</button></div>
+  <table><thead><tr><th style="width:30px"></th><th>场景</th><th style="width:70px">步骤</th><th style="width:150px">最近运行</th><th style="width:90px">结果</th><th style="width:80px">耗时</th><th style="width:110px">操作</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="drawer" id="drawer"><div class="dh"><b>执行报告</b><span class="lbl" id="dname"></span><div class="sp"></div><button class="btn" onclick="drawer(false)">关闭</button></div><div class="sum" id="sum"></div><div class="db" id="rep"></div></div>
+</div></div>
+<div class="mask" id="mask"><div class="modal"><h2 id="mtitle">编辑步骤</h2><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div><div class="foot"><button class="btn" onclick="mask(false)">取消</button><button class="btn pri" onclick="save()">保存</button></div></div></div>
+<script>
+const MC={GET:'#16a276',POST:'#d49a20',PUT:'#4b85d4',PATCH:'#9772cb',DELETE:'#df6568'};
+const S=[{name:'下单主流程',stop:true,last:'12-03 09:16',steps:[
+ {n:'创建订单',m:'POST',u:'{{baseUrl}}/orders',st:'idle',ex:[['orderId','body','$.id']],as:[['status','等于','201']]},
+ {n:'查询订单',m:'GET',u:'{{baseUrl}}/orders/{{orderId}}',st:'idle',ex:[],as:[['status','等于','200'],['body.id','等于','{{orderId}}']]},
+ {n:'取消订单',m:'DELETE',u:'{{baseUrl}}/orders/{{orderId}}',st:'idle',ex:[],as:[['status','等于','204']]}]},
+ {name:'登录冒烟',stop:false,last:'12-02 18:40',steps:[
+ {n:'登录',m:'POST',u:'{{baseUrl}}/login',st:'idle',ex:[['token','body','$.token']],as:[['status','等于','200']]},
+ {n:'获取用户信息',m:'GET',u:'{{baseUrl}}/me',st:'idle',ex:[],as:[['status','等于','200']]}]}];
+let exp=0,edit=null,tab=0,timers=[],running=false,ri=0;const $=id=>document.getElementById(id);
+const ST={idle:'待运行',run:'运行中',pass:'通过',fail:'失败',skip:'跳过'};
+function render(){$('rows').innerHTML=S.map((s,i)=>{const c={pass:0,fail:0,skip:0};s.steps.forEach(t=>c[t.st]=(c[t.st]||0)+1);
+ const res=running&&ri==i?'<span class="tag run">运行中</span>':(c.fail?'<span class="tag fail">失败</span>':c.pass?'<span class="tag pass">通过</span>':'<span class="tag">未运行</span>');
+ return `<tr class="sc" onclick="exp=${exp==i?-1:i};render()"><td class="chev">${exp==i?'⌄':''}</td><td><b style="font-weight:500">${s.name}</b>${s.stop?' <span class="lbl">失败即停</span>':''}</td><td>${s.steps.length}</td><td class="mono" style="color:var(--muted)">${s.last||'—'}</td><td>${res}</td><td class="mono" style="color:var(--muted)">${s.ms||'—'}</td><td class="ops" onclick="event.stopPropagation()"><button onclick="run(${i})">运行</button><button onclick="delS(${i})">删除</button></td></tr>`+
+ (exp==i?`<tr><td colspan="7" style="padding:0"><div class="sub-wrap"><table><thead><tr><th style="width:30px">#</th><th style="width:64px">方法</th><th style="width:160px">名称</th><th>URL</th><th style="width:70px">状态</th><th style="width:90px">操作</th></tr></thead><tbody>${s.steps.map((t,k)=>`<tr><td>${k+1}</td><td class="m" style="color:${MC[t.m]}">${t.m}</td><td>${t.n}</td><td class="mono" style="color:var(--muted)">${t.u}</td><td><span class="dot ${t.st}"></span> ${ST[t.st]}</td><td class="ops"><button onclick="openEdit(${i},${k})">编辑</button><button onclick="delT(${i},${k})">删除</button></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--faint)">无步骤</td></tr>'}</tbody></table><div style="margin-top:8px"><button class="btn" onclick="addT(${i})">+ 步骤</button></div></div></td></tr>`:'');}).join('');
+ renderReport();}
+function renderReport(){const s=S[ri];const c={pass:0,fail:0,skip:0};s.steps.forEach(t=>c[t.st]=(c[t.st]||0)+1);
+ $('dname').textContent=s.name;$('sum').innerHTML=`<span class="tag pass">${c.pass||0} 通过</span><span class="tag fail">${c.fail||0} 失败</span><span class="tag skip">${c.skip||0} 跳过</span><span class="tag mono">${s.ms||''}</span>`;
+ $('rep').innerHTML=s.steps.map((t,i)=>`<div class="rrow"><span class="dot ${t.st}"></span><span class="n">${i+1}. ${t.n}</span><span class="ms mono">${t.ms||'—'}</span></div>${t.err?`<div class="err">${t.err}</div>`:''}`).join('');}
+function drawer(v){$('drawer').classList.toggle('open',v);}
+function mask(v){$('mask').classList.toggle('open',v);}
+function openEdit(i,k){edit={i,k};tab=0;const t=S[i].steps[k];$('mtitle').textContent='编辑步骤 · '+t.n;renderModal();mask(true);}
+function renderModal(){const t=S[edit.i].steps[edit.k];const tabs=['请求','Headers','提取','断言'];
+ $('tabs').innerHTML=tabs.map((x,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};renderModal()">${x}</button>`).join('');let p='';
+ if(tab==0)p=`<div class="row"><input class="grow" value="${t.n}"><select style="width:104px">${Object.keys(MC).map(m=>`<option ${m==t.m?'selected':''}>${m}</option>`).join('')}</select></div><div class="row"><input class="grow mono" value="${t.u}"></div><span class="lbl">Body · JSON</span><textarea style="border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,Menlo,monospace;min-height:70px">${t.m=='POST'?'{"sku":"A-1","qty":1}':''}</textarea>`;
+ else if(tab==1)p=`<table><thead><tr><th>参数名</th><th>参数值</th><th style="width:40px"></th></tr></thead><tbody><tr><td class="mono">Authorization</td><td class="mono">Bearer {{token}}</td><td class="ops"><button>✕</button></td></tr></tbody></table><button class="btn" style="align-self:flex-start">+ 参数</button>`;
+ else if(tab==2)p=`<table><thead><tr><th>变量</th><th style="width:90px">来源</th><th>表达式</th><th style="width:40px"></th></tr></thead><tbody>${t.ex.map(e=>`<tr><td class="mono">${e[0]}</td><td>${e[1]}</td><td class="mono">${e[2]}</td><td class="ops"><button>✕</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--faint)">无提取器</td></tr>'}</tbody></table><button class="btn" style="align-self:flex-start">+ 提取器</button>`;
+ else p=`<table><thead><tr><th>来源</th><th style="width:90px">比较</th><th>期望值</th><th style="width:40px"></th></tr></thead><tbody>${t.as.map(e=>`<tr><td class="mono">${e[0]}</td><td>${e[1]}</td><td class="mono">${e[2]}</td><td class="ops"><button>✕</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--faint)">无断言</td></tr>'}</tbody></table><button class="btn" style="align-self:flex-start">+ 断言</button>`;
+ $('pane').innerHTML=p;}
+function save(){mask(false);render();}
+function addT(i){S[i].steps.push({n:'新步骤',m:'GET',u:'{{baseUrl}}/ping',st:'idle',ex:[],as:[['status','等于','200']]});render();}
+function delT(i,k){if(confirm('删除步骤「'+S[i].steps[k].n+'」？')){S[i].steps.splice(k,1);render();}}
+function delS(i){if(confirm('删除场景「'+S[i].name+'」？')){S.splice(i,1);exp=-1;render();}}
+function run(i){if(running)return;running=true;ri=i;drawer(true);const s=S[i];s.steps.forEach(t=>{t.st='idle';t.ms='';t.err='';});render();
+ let k=0;const tick=()=>{if(k>0){const p=s.steps[k-1];p.st=(i==0&&k-1==1)?'fail':'pass';p.ms=(18+k*9)+' ms';if(p.st=='fail'){p.err='断言 body.id 等于 {{orderId}} 不成立';if(s.stop){s.steps.slice(k).forEach(t=>t.st='skip');k=s.steps.length;}}}
+  if(k>=s.steps.length){running=false;s.ms='63 ms';s.last='12-03 09:24';render();return;} s.steps[k].st='run';render();k++;timers.push(setTimeout(tick,520));};tick();}
+render();
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>本地 Mock 页重设计 · 选方向</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#101114;color:#e8e9ec;font:14px/1.6 -apple-system,"PingFang SC",sans-serif;padding:32px 40px 60px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+p.lede{color:#9aa0aa;font-size:13px;margin:6px 0 24px;max-width:860px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1560px}
+.card{border:1px solid #26282e;border-radius:12px;background:#16171b;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;display:block;border-bottom:1px solid #26282e;background:#fff}
+.card .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h2{font-size:16px;font-weight:600}
+.card .src{font-size:11px;color:#8b8f9a;letter-spacing:.3px}
+.card p{font-size:12.5px;color:#c3c7cf}
+.card .form{font-size:12px;color:#828fff;border-left:2px solid #5E6AD2;padding-left:8px}
+.card a.open{margin-top:auto;align-self:flex-start;font-size:12px;color:#fff;background:#5E6AD2;border-radius:6px;padding:6px 14px;text-decoration:none}
+.card a.open:hover{background:#6b77e0}
+.alt{margin-top:26px;max-width:1560px}
+.alt h3{font-size:14px;font-weight:600;margin-bottom:8px}
+.alt p{font-size:12.5px;color:#9aa0aa;margin-bottom:10px}
+.alt img{width:100%;max-width:1100px;border-radius:10px;border:1px solid #26282e;display:block}
+.alt a{color:#828fff;font-size:12px}
+.note{margin-top:22px;font-size:12px;color:#7d828c;max-width:900px}
+</style></head>
+<body>
+<h1>本地 Mock 页重设计 · 三个方向</h1>
+<p class="lede">同一份演示数据、同一个 godraw 外壳（46px 工具条 + 56px 导航栏），三种骨架与温度。点「打开交互稿」可以真实操作：切路由、启用开关、起停服务、新建、删除确认、保存并试请求。选定后我才做 MyGo 原生实现。</p>
+<div class="cards">
+  <div class="card"><img src="../refs/shots/dir-1.png" alt="dir-1 截图">
+    <div class="in"><h2>方向一 · 原产品还原</h2><div class="src">现实参照｜apifox-wails MockWorkspace（用户指定参考）</div>
+    <p>页头 eyebrow + 状态徽章、工具条与灰底地址条、左 230 路由列表（方法色 + 状态码 + 等宽路径）、右两列表单与等宽响应体、试请求结果区。与接口页、环境页同一套 token。</p>
+    <div class="form">form：这是你正在迁移的产品页，熟悉本身就是内容。</div>
+    <a class="open" href="dir-1.html">打开交互稿 →</a></div></div>
+  <div class="card"><img src="../refs/shots/dir-2.png" alt="dir-2 截图">
+    <div class="in"><h2>方向二 · Linear 暗色监控台</h2><div class="src">最佳设计师｜Linear（Karri Saarinen）</div>
+    <p>近黑底、单蓝紫 accent、发丝线。服务体征做成三张 bento 数据卡置顶：监听地址、已处理请求、平均延迟，大号等宽数字。左路由列表选中带内侧 accent 条，响应体是微光代码块。</p>
+    <div class="form">form：Mock 是一台跑着的本地服务，把服务体征像监控面板一样置顶。</div>
+    <a class="open" href="dir-2.html">打开交互稿 →</a></div></div>
+  <div class="card"><img src="../refs/shots/dir-3.png" alt="dir-3 截图">
+    <div class="in"><h2>方向三 · Swiss 黑白表格</h2><div class="src">最佳设计师｜Massimo Vignelli / Swiss（Vercel Geist）</div>
+    <p>纯白纯黑、零彩色、锐利直角。没有侧栏：全宽路由表就是导航，点行在行内下方展开响应定义；试请求结果是一张黑框等宽「回执」。状态码靠字重与等宽区分，不靠颜色。</p>
+    <div class="form">form：Mock 路由本质是一张表（方法×路径×状态），就让表格当页面。</div>
+    <a class="open" href="dir-3.html">打开交互稿 →</a></div></div>
+<p>秒数轮盘 S=01 抽到 web#2 新粗野主义撞色、east#2 宋刻本版式，另加 Mockoon 深色多响应参照。判断为过头或与单响应模型不符，留作备选——看中哪张我可以做成完整版。</p>
+<div class="alt"><h3>备选三张（缩略图）</h3>
+<p>秒数轮盘 S=01 抽到 web#2 新粗野主义撞色、east#2 宋刻本版式，另加 Mockoon 深色多响应参照。 judged 为过头或与单响应模型不符，留作备选——看中哪张我可以做成完整版。</p>
+<img src="../refs/shots/thumbs.png" alt="六候选缩略图">
+<p style="margin-top:8px"><a href="thumbs.html">打开六格缩略图页 →</a></p></div>
+<p class="note">说明：原型按工具页密度使用 12–13px 正文（huashu 网页底线 14px 在此让位于工具可读性，已记录）；演示数据为固定样例，非真实服务读数。自检脚本因缺 Python Playwright 跳过，三版差异以截图肉眼对照确认。</p>
+</body></html>

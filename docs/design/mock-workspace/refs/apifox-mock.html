@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>参考板 · apifox-wails MockWorkspace（按 mock.css 还原）</title>
+<style>
+:root{--ui-mono:Menlo,monospace;font-size:13px}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"PingFang SC",sans-serif;color:#344054;background:#fff}
+button{font:inherit;cursor:pointer}
+.mock-workspace{height:100vh;display:flex;flex-direction:column;min-height:0;color:#344054}
+.mock-page-head{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eaecf0;gap:20px}
+.mock-eyebrow{font-size:10px;letter-spacing:1px;color:#98a2b3}
+.mock-page-head h1{font-size:19px;font-weight:600;margin:5px 0}
+.mock-page-head p{font-size:12px;color:#98a2b3}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#344054}
+.badge i{width:6px;height:6px;border-radius:50%;background:#16a276}
+.mock-toolbar{padding:14px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mock-port{display:flex;gap:10px;align-items:center;font-size:12px}
+.mock-port input{width:90px;height:32px;border:1px solid #d0d5dd;border-radius:6px;padding:0 10px;font:inherit}
+.mock-muted{font-size:12px;color:#98a2b3}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid #d0d5dd;background:#fff;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#587df1;border-color:#587df1;color:#fff}
+.btn.text-danger{border-color:transparent;color:#df6568;background:none}
+.mock-save-state{font-size:11px;color:#98a2b3;margin-left:auto}
+.mock-address{display:flex;align-items:center;gap:12px;background:#f9fafb;padding:8px 24px;font-size:11px;color:#667085;border-block:1px solid #eaecf0}
+.mock-address code{font:12px var(--ui-mono);color:#587df1}
+.mock-address-note{margin-left:auto}
+.mock-layout{display:grid;grid-template-columns:230px minmax(0,1fr);flex:1;min-height:0}
+.mock-route-list{background:#fcfcfd;border-right:1px solid #eaecf0;display:flex;flex-direction:column;min-height:0}
+.mock-list-heading{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.mock-list-heading strong{font-size:12px;font-weight:500}
+.mock-list-heading strong span{color:#98a2b3;margin-left:4px}
+.icon-btn{width:26px;height:26px;border:0;background:none;border-radius:4px;color:#667085;font-size:15px}
+.mock-list-scroll{overflow:auto;flex:1}
+.mock-route-item{width:100%;border:0;background:none;padding:12px 14px;text-align:left;color:inherit}
+.mock-route-item:hover{background:#f2f4f7}
+.mock-route-item.is-active{background:#ebeffd}
+.mock-route-top{display:flex;align-items:center;gap:6px}
+.method{font:700 10px var(--ui-mono);min-width:34px}
+.method.get{color:#16a276}.method.post{color:#d49a20}.method.delete{color:#df6568}
+.mock-route-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.mock-route-code{color:#16a276;font-size:10px}
+.mock-route-item>code{display:block;margin:5px 0 0 40px;font:11px var(--ui-mono);color:#98a2b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-detail{padding:20px 24px;overflow:auto;min-width:0}
+.mock-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.mock-detail-heading h2{font-size:14px;font-weight:600;margin:0 0 4px}
+.mock-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.switch{width:28px;height:16px;border-radius:8px;background:#587df1;position:relative}
+.switch::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.mock-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;max-width:950px}
+.mock-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;color:#667085}
+.mock-field small{color:#98a2b3;margin-left:5px;font-size:11px}
+.mock-field input,.mock-field select{height:32px;border:1px solid #d0d5dd;border-radius:6px;padding:0 10px;font:inherit;color:#344054;background:#fff}
+.mock-field-wide{grid-column:1/-1}
+.mock-body-field{margin:18px 0}
+.mock-code-input{font-family:var(--ui-mono);font-size:12px;line-height:1.8;border:1px solid #d0d5dd;border-radius:6px;padding:8px 10px;width:100%;min-height:150px;color:#344054}
+.mock-headers{margin:16px 0;font-size:12px;color:#667085}
+.kv{border:1px solid #eaecf0;border-radius:6px;margin-top:6px;font-size:12px}
+.kv .row{display:grid;grid-template-columns:1fr 1.4fr 32px;border-top:1px solid #f0f1f4;padding:8px 10px}
+.kv .row:first-child{border-top:0;background:#f9fafb;font-size:11px;color:#667085}
+.mock-probe-actions{display:flex;gap:14px;align-items:center;margin-top:20px}
+.mock-probe{margin-top:20px;border-top:1px solid #eaecf0;padding-top:16px}
+.mock-probe-head{display:flex;align-items:center;gap:12px;font-size:12px}
+.mock-probe-head>span:last-child{color:#98a2b3}
+.tag{font-size:11px;padding:1px 8px;border-radius:4px;background:#e8f7f0;color:#16a276;border:1px solid #b7e4cd}
+.mock-probe-url{display:block;font:11px var(--ui-mono);color:#98a2b3;margin:10px 0}
+pre.code{font:12px/1.8 var(--ui-mono);background:#f9fafb;border:1px solid #eaecf0;border-radius:6px;padding:10px 12px;color:#475467}
+</style>
+</head>
+<body>
+<section class="mock-workspace">
+  <header class="mock-page-head">
+    <div>
+      <span class="mock-eyebrow">LOCAL DEVELOPMENT</span>
+      <h1>Mock 工作台</h1>
+      <p>不依赖外网，为接口返回可控的测试响应</p>
+    </div>
+    <span class="badge"><i></i>服务运行中</span>
+  </header>
+  <div class="mock-toolbar">
+    <label class="mock-port">监听端口 <input value="45231"></label>
+    <span class="mock-muted">0 = 自动</span>
+    <button class="btn primary">◼ 停止服务</button>
+    <button class="btn">保存配置</button>
+    <button class="btn">刷新状态</button>
+    <span class="mock-save-state">配置已同步</span>
+  </div>
+  <div class="mock-address">
+    <code>http://127.0.0.1:45231</code>
+    <span>已处理 <b>128</b> 个请求</span>
+    <span class="mock-address-note">保存会实时更新路由；更改端口需重启</span>
+  </div>
+  <div class="mock-layout">
+    <aside class="mock-route-list">
+      <div class="mock-list-heading"><strong>路由 <span>4</span></strong><button class="icon-btn">＋</button></div>
+      <div class="mock-list-scroll">
+        <button class="mock-route-item is-active"><div class="mock-route-top"><span class="method get">GET</span><span class="mock-route-name">用户详情</span><span class="mock-route-code">200</span></div><code>/users/{id}</code></button>
+        <button class="mock-route-item"><div class="mock-route-top"><span class="method post">POST</span><span class="mock-route-name">创建用户</span><span class="mock-route-code">201</span></div><code>/users</code></button>
+        <button class="mock-route-item"><div class="mock-route-top"><span class="method get">GET</span><span class="mock-route-name">健康检查</span><span class="mock-route-code">200</span></div><code>/health</code></button>
+        <button class="mock-route-item"><div class="mock-route-top"><span class="method delete">DELETE</span><span class="mock-route-name">删除会话</span><span class="mock-muted" style="font-size:10px">停用</span></div><code>/sessions/{id}</code></button>
+      </div>
+    </aside>
+    <div class="mock-detail">
+      <div class="mock-detail-heading">
+        <div><h2>响应定义</h2><span class="mock-muted">配置固定响应，不执行脚本</span></div>
+        <div class="mock-inline"><span class="switch"></span><span>启用路由</span><button class="btn text-danger">删除</button></div>
+      </div>
+      <div class="mock-form-grid">
+        <label class="mock-field"><span>路由名称</span><input value="用户详情"></label>
+        <label class="mock-field"><span>HTTP 方法</span><select><option>GET</option></select></label>
+        <label class="mock-field mock-field-wide"><span>路由路径 <small>支持 /users/{id}</small></span><input value="/users/{id}"></label>
+        <label class="mock-field"><span>状态码</span><input value="200"></label>
+        <label class="mock-field"><span>延迟（毫秒）</span><input value="120"></label>
+        <label class="mock-field mock-field-wide"><span>Content-Type</span><input value="application/json"></label>
+      </div>
+      <label class="mock-field mock-body-field"><span>响应体</span><textarea class="mock-code-input">{
+  "id": 1,
+  "name": "Ada",
+  "role": "admin"
+}</textarea></label>
+      <div class="mock-headers">自定义响应头
+        <div class="kv"><div class="row"><span>Header</span><span>Value</span><span></span></div><div class="row"><span>X-Mock-Source</span><span>godraw</span><span>🗑</span></div></div>
+      </div>
+      <div class="mock-probe-actions"><button class="btn">▶ 保存并试请求</button><span class="mock-muted">使用 Go 客户端，路径参数以 1 代入</span></div>
+      <section class="mock-probe">
+        <div class="mock-probe-head"><strong>Go 客户端试请求</strong><span class="tag">200</span><span>36 ms · 58 B</span></div>
+        <code class="mock-probe-url">http://127.0.0.1:45231/users/1</code>
+        <pre class="code">{ "id": 1, "name": "Ada", "role": "admin" }</pre>
+      </section>
+    </div>
+  </div>
+</section>
+</body>
+</html>

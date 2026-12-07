@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>dir-1 · 原产品还原（apifox-wails token）</title>
+<style>
+:root{--mono:Menlo,monospace;--primary:#587df1;--selected:#ebeffd;--line:#eaecf0;--head:#f9fafb;--side:#fcfcfd;--ink:#344054;--muted:#667085;--faint:#98a2b3;--ok:#16a276;--warn:#d49a20;--danger:#df6568}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.shell{height:46px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:#fff}
+.shell .logo{font-weight:700;font-size:14px}
+.shell .tabs{display:flex;background:#f2f4f7;border-radius:8px;padding:3px}
+.shell .tabs span{padding:4px 12px;border-radius:6px;font-size:12px;color:var(--muted)}
+.shell .tabs span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.shell .env{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.main{flex:1;display:flex;min-height:0}
+.rail{width:56px;flex:none;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.rail i{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:15px;color:var(--muted)}
+.rail i.on{background:var(--primary);color:#fff}
+.page{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:1px;color:var(--faint)}
+.head h1{font-size:19px;font-weight:600;margin:5px 0}
+.head p{font-size:12px;color:var(--faint)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.badge.off i{background:#d0d5dd}
+.toolbar{padding:14px 24px;display:flex;gap:10px;align-items:center}
+.toolbar label{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink)}
+.toolbar input{width:90px;height:32px;border:1px solid #d0d5dd;border-radius:6px;padding:0 10px}
+.muted{font-size:12px;color:var(--faint)}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid #d0d5dd;background:#fff;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:#496bd6;color:#fff}
+.btn.danger-text{border-color:transparent;color:var(--danger);background:none}
+.save-state{font-size:11px;color:var(--faint);margin-left:auto}
+.save-state.dirty{color:#b88212}
+.address{display:flex;align-items:center;gap:12px;background:var(--head);padding:8px 24px;font-size:11px;color:var(--muted);border-block:1px solid var(--line)}
+.address code{font:12px var(--mono);color:var(--primary)}
+.address .note{margin-left:auto}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);flex:1;min-height:0}
+.list{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.list-head{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.list-head strong{font-size:12px;font-weight:500}
+.list-head strong span{color:var(--faint);margin-left:4px}
+.icon-btn{width:26px;height:26px;border:0;background:none;border-radius:4px;color:var(--muted);font-size:15px}
+.icon-btn:hover{background:var(--selected);color:var(--primary)}
+.list-scroll{overflow:auto;flex:1}
+.route{width:100%;border:0;background:none;padding:12px 14px;text-align:left;color:inherit;display:block}
+.route:hover{background:#f2f4f7}
+.route.on{background:var(--selected)}
+.route .top{display:flex;align-items:center;gap:6px}
+.m{font:700 10px var(--mono);min-width:38px}
+.m.GET{color:var(--ok)}.m.POST{color:var(--warn)}.m.PUT{color:#4b85d4}.m.PATCH{color:#9772cb}.m.DELETE{color:var(--danger)}
+.route .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.route .code{color:var(--ok);font-size:10px}
+.route .code.off{color:var(--faint)}
+.route>code{display:block;margin:5px 0 0 44px;font:11px var(--mono);color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail{padding:20px 24px;overflow:auto;min-width:0}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.detail-head h2{font-size:14px;font-weight:600;margin-bottom:4px}
+.inline{display:flex;align-items:center;gap:10px;font-size:12px}
+.switch{width:36px;height:20px;border-radius:10px;background:#d0d5dd;position:relative;border:0;flex:none}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--primary)}
+.switch.on::after{left:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;max-width:950px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+.field small{color:var(--faint);margin-left:5px;font-size:11px}
+.field input,.field select{height:32px;border:1px solid #d0d5dd;border-radius:6px;padding:0 10px;background:#fff}
+.field input:focus,.field select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+.wide{grid-column:1/-1}
+.body-field{margin:18px 0}
+textarea.code{font:12px/1.8 var(--mono);border:1px solid #d0d5dd;border-radius:6px;padding:8px 10px;width:100%;min-height:150px;resize:vertical}
+.headers{margin:16px 0}
+.kv{border:1px solid var(--line);border-radius:6px;margin-top:6px;font-size:12px;overflow:hidden}
+.kv .row{display:grid;grid-template-columns:1fr 1.4fr 32px;border-top:1px solid #f0f1f4;padding:7px 10px;align-items:center}
+.kv .row:first-child{border-top:0;background:var(--head);font-size:11px;color:var(--muted)}
+.kv input{border:0;background:none;padding:0;height:20px}
+.kv .del{border:0;background:none;color:var(--faint)}
+details.schema{margin:14px 0;border:1px solid var(--line);border-radius:6px}
+details.schema summary{padding:8px 12px;font-size:12px;color:var(--muted);cursor:pointer}
+details.schema .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.probe-actions{display:flex;gap:14px;align-items:center;margin-top:20px}
+.probe{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.probe-head{display:flex;align-items:center;gap:12px;font-size:12px}
+.probe-head .ms{color:var(--faint)}
+.tag{font-size:11px;padding:1px 8px;border-radius:4px;background:#e8f7f0;color:var(--ok);border:1px solid #b7e4cd}
+.tag.err{background:#fef3f2;color:var(--danger);border-color:#fecdca}
+.probe-url{display:block;font:11px var(--mono);color:var(--faint);margin:10px 0}
+pre.code{font:12px/1.8 var(--mono);background:var(--head);border:1px solid var(--line);border-radius:6px;padding:10px 12px;color:#475467;overflow:auto}
+.empty{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--faint)}
+.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(16,24,40,.12);padding:8px 14px;font-size:12px;display:none;align-items:center;gap:8px;z-index:50}
+.toast.show{display:flex}
+.toast i{width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-size:10px;display:grid;place-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;place-items:center;z-index:60}
+.modal.show{display:grid}
+.modal .box{width:460px;background:#fff;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.modal h3{font-size:16px;font-weight:600}
+.modal p{font-size:13px;color:var(--muted)}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.errbar{padding:8px 24px;font-size:12px;color:var(--danger);background:#fef3f2;border-bottom:1px solid #fecdca;display:none}
+.errbar.show{display:block}
+</style></head>
+<body>
+<div class="shell"><span class="logo">godraw</span><div class="tabs"><span>白板</span><span class="on">API 工作台</span></div><span class="env">不使用环境 ▾</span></div>
+<div class="main">
+<div class="rail"><i>▤</i><i>⇄</i><i>◍</i><i>▷</i><i class="on">▦</i></div>
+<div class="page">
+  <header class="head"><div><span class="eyebrow">LOCAL DEVELOPMENT</span><h1>Mock 工作台</h1><p>不依赖外网，为接口返回可控的测试响应</p></div><span class="badge" id="badge"><i></i><span id="badge-text">服务运行中</span></span></header>
+  <div class="toolbar">
+    <label>监听端口 <input id="port" value="45231"></label><span class="muted">0 = 自动</span>
+    <button class="btn primary" id="toggle">◼ 停止服务</button>
+    <button class="btn" id="save">保存配置</button>
+    <button class="btn" id="refresh">刷新状态</button>
+    <span class="save-state" id="save-state">配置已同步</span>
+  </div>
+  <div class="errbar" id="errbar"></div>
+  <div class="address"><code id="url">http://127.0.0.1:45231</code><span>已处理 <b id="reqs">128</b> 个请求</span><span class="note">保存会实时更新路由；更改端口需重启</span></div>
+  <div class="layout">
+    <aside class="list"><div class="list-head"><strong>路由 <span id="count">4</span></strong><button class="icon-btn" id="add" title="新建 Mock 路由">＋</button></div><div class="list-scroll" id="routes"></div></aside>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"><i>✓</i><span id="toast-text"></span></div>
+<div class="modal" id="modal"><div class="box"><h3>删除 Mock 路由？</h3><p id="modal-text"></p><div class="acts"><button class="btn" id="cancel">取消</button><button class="btn danger" id="confirm">删除</button></div></div></div>
+<script>
+const state={running:true,port:45231,requests:128,dirty:false,sel:'r1',probe:null,
+ routes:[
+  {id:'r1',name:'用户详情',method:'GET',path:'/users/{id}',status:200,delay:120,ct:'application/json',enabled:true,body:'{\n  "id": 1,\n  "name": "Ada",\n  "role": "admin"\n}',headers:[['X-Mock-Source','godraw']]},
+  {id:'r2',name:'创建用户',method:'POST',path:'/users',status:201,delay:0,ct:'application/json',enabled:true,body:'{\n  "id": 2,\n  "created": true\n}',headers:[]},
+  {id:'r3',name:'健康检查',method:'GET',path:'/health',status:200,delay:0,ct:'application/json',enabled:true,body:'{"ok":true}',headers:[]},
+  {id:'r4',name:'删除会话',method:'DELETE',path:'/sessions/{id}',status:204,delay:0,ct:'application/json',enabled:false,body:'',headers:[]}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const route=()=>state.routes.find(r=>r.id===state.sel);
+function toast(t){$('toast-text').textContent=t;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2400)}
+function markDirty(){state.dirty=true;$('save-state').textContent='有未保存修改';$('save-state').classList.add('dirty')}
+function renderList(){
+ $('count').textContent=state.routes.length;
+ $('routes').innerHTML=state.routes.map(r=>`<button class="route${r.id===state.sel?' on':''}" data-id="${r.id}"><span class="top"><span class="m ${r.method}">${r.method}</span><span class="name">${esc(r.name)||'未命名路由'}</span><span class="code${r.enabled?'':' off'}">${r.enabled?r.status:'停用'}</span></span><code>${esc(r.path)}</code></button>`).join('')||'<p class="muted" style="padding:10px 16px">暂无路由</p>';
+ $('routes').querySelectorAll('.route').forEach(b=>b.onclick=()=>{state.sel=b.dataset.id;state.probe=null;renderList();renderDetail()});
+}
+function renderDetail(){
+ const r=route();
+ if(!r){$('detail').innerHTML='<div class="empty" style="min-height:260px"><span>创建第一个 Mock 路由</span><button class="btn primary" onclick="addRoute()">＋ 新建路由</button></div>';return}
+ $('detail').innerHTML=`
+ <div class="detail-head"><div><h2>响应定义</h2><span class="muted">配置固定响应，不执行脚本</span></div>
+ <div class="inline"><button class="switch${r.enabled?' on':''}" id="sw" aria-label="启用路由"></button><span>启用路由</span><button class="btn danger-text" id="del">删除</button></div></div>
+ <div class="grid">
+  <label class="field"><span>路由名称</span><input id="f-name" value="${esc(r.name)}"></label>
+  <label class="field"><span>HTTP 方法</span><select id="f-method">${['GET','POST','PUT','PATCH','DELETE'].map(m=>`<option${m===r.method?' selected':''}>${m}</option>`).join('')}</select></label>
+  <label class="field wide"><span>路由路径 <small>支持 /users/{id}</small></span><input id="f-path" value="${esc(r.path)}"></label>
+  <label class="field"><span>状态码</span><input id="f-status" type="number" min="100" max="599" value="${r.status}"></label>
+  <label class="field"><span>延迟（毫秒）</span><input id="f-delay" type="number" min="0" max="10000" value="${r.delay}"></label>
+  <label class="field wide"><span>Content-Type</span><input id="f-ct" value="${esc(r.ct)}"></label>
+ </div>
+ <label class="field body-field"><span>响应体</span><textarea class="code" id="f-body" spellcheck="false">${esc(r.body)}</textarea></label>
+ <div class="headers"><span class="muted">自定义响应头</span><div class="kv"><div class="row"><span>Header</span><span>Value</span><span></span></div>
+ ${r.headers.map((h,i)=>`<div class="row"><input value="${esc(h[0])}" data-h="${i}" data-k="0"><input value="${esc(h[1])}" data-h="${i}" data-k="1"><button class="del" data-del="${i}">🗑</button></div>`).join('')}
+ <div class="row"><input placeholder="Header" id="nh0"><input placeholder="Value" id="nh1"><span></span></div></div></div>
+ <details class="schema"><summary>从 JSON Schema 生成响应示例</summary><div class="in"><textarea class="code" id="schema" style="min-height:80px" placeholder='{"type":"object","properties":{"id":{"type":"integer"}}}'></textarea><div class="inline"><button class="btn" id="gen">生成示例到响应体</button><span class="muted">Schema 为临时辅助输入；生成的响应体随配置保存</span></div></div></details>
+ <div class="probe-actions"><button class="btn" id="probe">▶ 保存并试请求</button><span class="muted">使用 Go 客户端，路径参数以 1 代入</span></div>
+ ${state.probe?`<section class="probe"><div class="probe-head"><strong>Go 客户端试请求</strong><span class="tag${state.probe.ok?'':' err'}">${state.probe.code}</span><span class="ms">${state.probe.ms} ms · ${state.probe.bytes} B</span></div><code class="probe-url">${esc(state.probe.url)}</code><pre class="code">${esc(state.probe.body)}</pre></section>`:''}`;
+ $('sw').onclick=()=>{r.enabled=!r.enabled;markDirty();renderList();renderDetail()};
+ $('del').onclick=()=>{$('modal-text').textContent=`「${r.name||r.path}」将在保存配置后从服务移除。`;$('modal').classList.add('show')};
+ const bind=(id,key,num)=>{$(id).oninput=e=>{r[key]=num?+e.target.value:e.target.value;markDirty();renderList()}};
+ bind('f-name','name');bind('f-path','path');bind('f-status','status',1);bind('f-delay','delay',1);bind('f-ct','ct');bind('f-body','body');
+ $('f-method').onchange=e=>{r.method=e.target.value;markDirty();renderList()};
+ $('detail').querySelectorAll('[data-h]').forEach(inp=>inp.oninput=e=>{r.headers[+inp.dataset.h][+inp.dataset.k]=e.target.value;markDirty()});
+ $('detail').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{r.headers.splice(+b.dataset.del,1);markDirty();renderDetail()});
+ const nh=()=>{const a=$('nh0').value,b=$('nh1').value;if(a||b){r.headers.push([a,b]);markDirty();renderDetail()}};
+ $('nh0').onchange=nh;$('nh1').onchange=nh;
+ $('gen').onclick=()=>{const s=$('schema').value.trim();if(!s){toast('请先输入 JSON Schema');return}r.body='{\n  "id": 1\n}';r.ct='application/json';markDirty();renderDetail();toast('已生成示例到响应体')};
+ $('probe').onclick=()=>{
+   if(!state.running){state.probe={ok:false,code:'ERROR',ms:0,bytes:0,url:'',body:'服务未运行：配置已保存，请先启动 Mock 服务'};renderDetail();return}
+   if(!r.enabled){state.probe={ok:false,code:'ERROR',ms:0,bytes:0,url:'',body:'该路由未启用'};renderDetail();return}
+   const url=`http://127.0.0.1:${state.port}`+r.path.replace(/\{[^/{}]+\}/g,'1');
+   state.probe={ok:r.status<400,code:r.status,ms:36,bytes:new Blob([r.body]).size,url,body:r.body||'(空响应)'};
+   state.requests++;$('reqs').textContent=state.requests;renderDetail()};
+}
+function addRoute(){let i=state.routes.length+1;while(state.routes.some(r=>r.path===`/mock/route-${i}`))i++;
+ const r={id:'r'+Date.now(),name:'新建 Mock',method:'GET',path:`/mock/route-${i}`,status:200,delay:0,ct:'application/json',enabled:true,body:'{\n  "message": "Hello from Go Mock"\n}',headers:[]};
+ state.routes.push(r);state.sel=r.id;state.probe=null;markDirty();renderList();renderDetail()}
+$('add').onclick=addRoute;
+$('toggle').onclick=()=>{state.running=!state.running;renderStatus();toast(state.running?'Mock 服务已启动':'Mock 服务已停止')};
+$('save').onclick=()=>{state.dirty=false;$('save-state').textContent='配置已同步';$('save-state').classList.remove('dirty');toast('Mock 配置已保存')};
+$('refresh').onclick=()=>toast('状态已刷新');
+$('port').oninput=e=>{state.port=e.target.value;markDirty();renderStatus()};
+$('cancel').onclick=()=>$('modal').classList.remove('show');
+$('confirm').onclick=()=>{state.routes=state.routes.filter(r=>r.id!==state.sel);state.sel=state.routes[0]?.id||null;state.probe=null;$('modal').classList.remove('show');markDirty();renderList();renderDetail()};
+function renderStatus(){
+ $('badge').classList.toggle('off',!state.running);
+ $('badge-text').textContent=state.running?'服务运行中':'服务已停止';
+ $('toggle').textContent=state.running?'◼ 停止服务':'▶ 启动服务';
+ $('url').textContent=state.running?`http://127.0.0.1:${state.port}`:'127.0.0.1 · 尚未监听';
+}
+renderList();renderDetail();renderStatus();
+window.demoState=state;
+</script>
+</body></html>

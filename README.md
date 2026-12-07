@@ -10,8 +10,9 @@ affiliated with tldraw, Inc.
 ## Run
 
 ```sh
-go run .                    # a new drawing
-go run . drawing.tldr       # open a file
+go run .                    # open the whiteboard workspace
+go run . drawing.tldr       # open a drawing in the same window
+go run . --workbench        # start in API Workbench mode
 go tool mygo build          # package build/<platform>/godraw.app and a .dmg
 go test ./...
 ```
@@ -45,10 +46,22 @@ distribute, copy and paste, undo and redo, and multiple pages.
 - Lines with draggable vertices and curves
 - Frames that clip and hold their contents
 
-**Documents.** MyGo's document system gives each drawing its own window, plus autosave,
-crash recovery, Open Recent, and pick-up of changes made to the file by other apps.
+**Documents.** The whiteboard and API Workbench share one window. The whiteboard
+lists `.tldr` files from Documents and can open files from other folders. Use the
+top bar to switch modes without closing the current drawing or API tabs.
+`CmdOrCtrl+S` saves the current drawing. Edited drawings are also saved before
+switching away or closing. If a disk conflict is detected, use **File → Save Drawing As…**
+to keep your version without replacing the changed file. Legacy crash-recovery
+drafts from the old document controller are not imported automatically.
 
 **Export.** PNG and SVG, of the selection or the page.
+
+**Screenshot.** ⌘⇧6 freezes the screen, dims what you don't pick, and takes the window
+under the pointer whole — Tab walks the windows that overlap there. It magnifies the
+pixels while the region is picked, and draws over it with rectangles, circles, four
+arrows, a pen, text (with a filled chip), and mosaics — brushed, boxed, or patterned. Undo
+and redo every stroke; Enter copies the region, at the screen's own pixels, to the
+clipboard. See [docs/screenshot.md](docs/screenshot.md).
 
 **View.** Pan, zoom and pinch, zoom to fit, minimap, dark mode, focus mode.
 
@@ -77,11 +90,15 @@ Known differences:
 
 | Path | What it is |
 | --- | --- |
-| `main.go` | Documents, menus and the window |
+| `main.go` | The shared window, menus, file-open events and screenshot entry |
+| `internal/workbench` | API pages and the whiteboard's document sidebar and save flow |
 | `internal/geo` | Vectors, matrices, paths, hit tests; no dependencies |
 | `internal/doc` | Records, fractional indices, and the `.tldr` format |
 | `internal/editor` | Camera, selection, tools and gestures, undo, and what each shape draws; no UI dependency, so it is tested without a window |
 | `internal/app` | The native UI: canvas painter, panels, keyboard, export |
+| `internal/capture` | The displays' pictures, and the permission to take them |
+| `internal/snap` | A screenshot's shapes, their pixels, and undo; no window |
+| `internal/snapui` | The capture's overlay: region, magnifier, tools, clipboard |
 | `internal/assets` | Embedded font and icons |
 | `e2e.go` | With `-tags e2e`, lets another process drive the app over MyGo's automation socket |
 

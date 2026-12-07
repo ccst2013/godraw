@@ -65,6 +65,16 @@ type App struct {
 	dark    bool
 
 	sizeBadge bool
+
+	// Columns lays the window out as direction one's three-column workspace
+	// (docs/design/whiteboard-embed/direction-approved.md): the tool row, the
+	// canvas and the status bar in the middle, the style column at the end.
+	// The board host sets it; the floating panels stay for the plain window.
+	Columns   bool
+	styleOpen bool
+	// canvasX, canvasY locate the canvas in the window, as the last frame
+	// had it: drops arrive in window DIPs and the canvas may sit inset.
+	canvasX, canvasY float64
 }
 
 // New returns the state of a window showing a drawing.
@@ -73,7 +83,7 @@ func New(d *doc.Drawing, host Host) *App {
 	a := &App{
 		meas: m, host: host, t0: time.Now(),
 		bitmaps: map[doc.ID]*ui.Bitmap{}, decoded: map[doc.ID]string{}, pending: map[doc.ID]bool{},
-		minimap: false, sizeBadge: true,
+		minimap: false, sizeBadge: true, styleOpen: true,
 	}
 	a.ed = editor.New(d, m.measure)
 	a.ed.OnChange = host.Changed
@@ -133,15 +143,32 @@ func decodeDataURL(src string) *ui.Bitmap {
 	return b
 }
 
-// View builds the window.
+// View builds the drawing editor. An embedded whiteboard must not change
+// the containing window's theme.
 func (a *App) View(c *ui.Context) {
+	t := a.viewTheme(c.Theme())
+	if a.Columns {
+		local := *t
+		local.Accent = ui.RGB(88, 125, 241)
+		ui.Themed(c.Key("board-editor-theme"), &local).Grow(1).FillWidth().FillHeight().MinWidth(0).MinHeight(0).
+			Children(func() { a.view(c) })
+		return
+	}
+	if a.theme != "" {
+		c.SetTheme(t)
+	}
+	a.view(c)
+}
+
+func (a *App) view(c *ui.Context) {
 	e := a.ed
 	a.services = c.Services()
 	a.hasSvc = true
-	a.applyTheme(c)
+	e.DarkMode = c.Theme().Dark
 	// The camera works in the size the canvas had last.
 	if b := a.canvasHandle.Bounds(c); b.W > 0 {
 		e.VW, e.VH = float64(b.W), float64(b.H)
+		a.canvasX, a.canvasY = float64(b.X), float64(b.Y)
 		e.FitNewPage()
 	}
 	a.decodeAssets()
@@ -152,33 +179,32 @@ func (a *App) View(c *ui.Context) {
 		}
 	}
 	a.shortcuts(c)
-	ui.Box(c).Fill().Children(func() {
-		a.canvas(c)
-		a.textEditor(c)
-		if !e.FocusMode {
-			a.topLeft(c)
-			a.stylePanel(c)
-			a.toolbar(c)
-			a.zoomPanel(c)
-		}
-	})
+	if a.Columns {
+		a.columnsView(c)
+	} else {
+		ui.Box(c).Fill().Children(func() {
+			a.canvas(c)
+			a.textEditor(c)
+			if !e.FocusMode {
+				a.topLeft(c)
+				a.stylePanel(c)
+				a.toolbar(c)
+				a.zoomPanel(c)
+			}
+		})
+	}
 	a.helpDialog(c)
 }
 
-func (a *App) applyTheme(c *ui.Context) {
-	var t *ui.Theme
+func (a *App) viewTheme(system *ui.Theme) *ui.Theme {
 	switch a.theme {
 	case "light":
-		t = ui.LightTheme()
+		return ui.LightTheme()
 	case "dark":
-		t = ui.DarkTheme()
+		return ui.DarkTheme()
 	default:
-		// As the system has it.
-		a.ed.DarkMode = c.Theme().Dark
-		return
+		return system
 	}
-	c.SetTheme(t)
-	a.ed.DarkMode = t.Dark
 }
 
 func modsOf(m ui.Modifiers) editor.Mods {
@@ -392,7 +418,7 @@ func mimeOf(path string) string {
 // DropFiles adds the images among files dropped at a point of the window, in
 // DIPs.
 func (a *App) DropFiles(files []string, x, y float64) {
-	a.dropFiles(files, a.ed.ToPage(geo.V(x, y)))
+	a.dropFiles(files, a.ed.ToPage(geo.V(x-a.canvasX, y-a.canvasY)))
 }
 
 // dropFiles adds the images among files, around a point of the page. Reading

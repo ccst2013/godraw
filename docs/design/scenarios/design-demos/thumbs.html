@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>测试场景 · 六格缩略</title>
+<style>
+body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:#344054;margin:0;padding:24px;background:#fff}
+h1{font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.cell{border:1px solid #eaecf0;border-radius:8px;overflow:hidden}.cell h3{font-size:12px;margin:0;padding:8px 10px;background:#f9fafb;border-bottom:1px solid #eaecf0}
+.cell h3 span{color:#98a2b3;font-weight:400}.frame{height:200px;overflow:hidden;position:relative}
+iframe{width:1440px;height:900px;border:0;transform:scale(.24);transform-origin:0 0;pointer-events:none}
+.mini{padding:10px;display:flex;gap:8px;height:200px}.col{border:1px solid #eaecf0;border-radius:6px;background:#fcfcfd}
+.bar{height:8px;border-radius:3px;background:#e4e7ec;margin:6px}.bar.on{background:#ebeffd}.bar.p{background:#587df1}
+.lbl{font-size:11px;color:#667085;padding:0 10px 8px}
+</style></head><body>
+<h1>六格缩略 · 三主选 + 三备选</h1>
+<div class="grid">
+  <div class="cell"><h3>方向一 · 原产品还原 <span>主选</span></h3><div class="frame"><iframe src="dir-1.html"></iframe></div></div>
+  <div class="cell"><h3>方向二 · 运行流时间线 <span>主选</span></h3><div class="frame"><iframe src="dir-2.html"></iframe></div></div>
+  <div class="cell"><h3>方向三 · 表驱动 + 抽屉 <span>主选</span></h3><div class="frame"><iframe src="dir-3.html"></iframe></div></div>
+  <div class="cell"><h3>备选 A · 方向一 + 报告右抽屉</h3><div class="mini"><div class="col" style="width:64px"><div class="bar on"></div><div class="bar"></div><div class="bar"></div></div><div class="col" style="flex:1"><div class="bar p" style="width:40%"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div><div class="col" style="width:80px"><div class="bar on"></div><div class="bar"></div></div></div><div class="lbl">三栏不变，报告改右抽屉；编辑区更高。</div></div>
+  <div class="cell"><h3>备选 B · 单栏流 + 顶部场景下拉</h3><div class="mini"><div class="col" style="flex:1"><div class="bar p" style="width:30%"></div><div class="bar on"></div><div class="bar on"></div><div class="bar"></div></div></div><div class="lbl">去左栏；场景选择收进头部下拉，时间线占满宽。</div></div>
+  <div class="cell"><h3>备选 C · 场景卡片网格</h3><div class="mini"><div class="col" style="flex:1"><div class="bar p" style="width:50%"></div><div class="bar"></div></div><div class="col" style="flex:1"><div class="bar"></div><div class="bar"></div></div><div class="col" style="flex:1"><div class="bar on"></div><div class="bar"></div></div></div><div class="lbl">场景卡片两行网格，卡内展开步骤；报告仍抽屉。</div></div>
+</div>
+</body></html>
